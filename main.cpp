@@ -6,6 +6,9 @@
 #include "Demographics.hpp"
 #include "DemographicsLL.hpp"
 
+#include "SearchingArray.hpp"
+#include "SearchingLL.hpp"
+
 #include <iostream>
 #include <iomanip>
 #include <string>
@@ -160,15 +163,172 @@ int main() {
             cout << "\n[Executing Sorting Method " << sortMethod << "] (Placeholder)...\n";
         }
         
-        // Section C: Searching Task (For Member 3/4)
+                // Section C: Searching Task (Array & Linked List)
         else if (mainChoice == 5) {
-            int searchMethod;
-            cout << "Select Searching Method:\n";
-            cout << " [1] Method 1\n";
-            cout << " [2] Method 2\n";
-            cout << "Choice: ";
-            cin >> searchMethod;
-            cout << "\n[Executing Searching Method " << searchMethod << "] (Placeholder)...\n";
+            char structType;
+            int datasetNum;
+            cout << "\nEnter structure (a = Array, l = Linked List, b = Both / Head-to-Head Benchmark)\n"
+                 << "and Dataset (1, 2, or 3) [e.g., a 1 or b 2]: ";
+            cin >> structType >> datasetNum;
+
+            DynamicArray* targetArr = nullptr;
+            SinglyLinkedList* targetLL = nullptr;
+            string facName = "";
+
+            if (datasetNum == 1) { targetArr = &facA_Arr; targetLL = &facA_LL; facName = "Facility A"; }
+            else if (datasetNum == 2) { targetArr = &facB_Arr; targetLL = &facB_LL; facName = "Facility B"; }
+            else if (datasetNum == 3) { targetArr = &facC_Arr; targetLL = &facC_LL; facName = "Facility C"; }
+            else {
+                cout << "Invalid dataset selection.\n";
+                continue;
+            }
+
+            // ==========================================
+            // MODE B: HEAD-TO-HEAD COMPARISON (Array vs LL)
+            // ==========================================
+            if (structType == 'b') {
+                string pid;
+                cout << "\n=======================================================\n";
+                cout << "   COMPREHENSIVE BENCHMARK (ARRAY vs LINKED LIST): " << facName << "\n";
+                cout << "=======================================================\n";
+                cout << "Enter Patient ID to benchmark (e.g., PT1050): ";
+                cin >> pid;
+
+                // 1. Array Searches
+                SearchResultArray arrLin = linearSearchByID(*targetArr, pid);
+                SearchResultArray arrBin = binarySearchByID(*targetArr, pid);
+
+                // 2. Linked List Searches
+                SearchResultLL llLin = linearSearchByIDLL(*targetLL, pid);
+                SearchResultLL llSort = sortedLinearSearchByIDLL(*targetLL, pid);
+
+                // Display Comparative Table
+                cout << "\n========================================================================================\n";
+                cout << "                     DATA STRUCTURE SEARCHING BENCHMARK REPORT                          \n";
+                cout << "========================================================================================\n";
+                cout << left << setw(44) << "Algorithm & Structure" 
+                     << right << setw(18) << "Comparisons" 
+                     << setw(22) << "Time (us)" << "\n";
+                cout << "----------------------------------------------------------------------------------------\n";
+                cout << left << setw(44) << arrLin.algorithmName
+                     << right << setw(18) << arrLin.comparisons
+                     << fixed << setprecision(2) << setw(22) << arrLin.executionTimeUs << "\n";
+                cout << left << setw(44) << llLin.algorithmName
+                     << right << setw(18) << llLin.comparisons
+                     << fixed << setprecision(2) << setw(22) << llLin.executionTimeUs << "\n";
+                cout << "----------------------------------------------------------------------------------------\n";
+                cout << left << setw(44) << arrBin.algorithmName
+                     << right << setw(18) << arrBin.comparisons
+                     << fixed << setprecision(2) << setw(22) << arrBin.executionTimeUs << "\n";
+                cout << left << setw(44) << llSort.algorithmName
+                     << right << setw(18) << llSort.comparisons
+                     << fixed << setprecision(2) << setw(22) << llSort.executionTimeUs << "\n";
+                cout << "========================================================================================\n";
+            }
+
+            // ==========================================
+            // MODE A: ARRAY SEARCH SUBMENU
+            // ==========================================
+            else if (structType == 'a') {
+                cout << "\n=======================================================\n";
+                cout << "       SEARCHING EXPERIMENTS (ARRAY): " << facName << "\n";
+                cout << "=======================================================\n";
+                cout << " [1] Linear Search by Patient ID (Unsorted)\n";
+                cout << " [2] Binary Search by Patient ID (Sorted)\n";
+                cout << " [3] Linear Search by Care Type\n";
+                cout << " [4] Linear Search by Age Group\n";
+                cout << " [5] Linear Search by Visit Duration Threshold\n";
+                cout << "Enter search option: ";
+                int opt;
+                cin >> opt;
+
+                if (opt == 1) {
+                    string pid;
+                    cout << "Enter Patient ID (e.g., PT1010): ";
+                    cin >> pid;
+                    SearchResultArray res = linearSearchByID(*targetArr, pid);
+                    printSearchResults(res, "Patient ID == " + pid);
+                } else if (opt == 2) {
+                    string pid;
+                    cout << "Enter Patient ID (e.g., PT1010): ";
+                    cin >> pid;
+                    SearchResultArray res = binarySearchByID(*targetArr, pid);
+                    printSearchResults(res, "Patient ID == " + pid);
+                } else if (opt == 3) {
+                    string ct;
+                    cout << "Enter Care Type (e.g., Emergency, Outpatient): ";
+                    cin >> ct;
+                    SearchResultArray res = linearSearchByCareType(*targetArr, ct);
+                    printSearchResults(res, "Care Type == " + ct);
+                } else if (opt == 4) {
+                    int g;
+                    cout << "Select Age Group (0=Pediatrics, 1=Young Adult, 2=Early Career, 3=Late Career, 4=Senior): ";
+                    cin >> g;
+                    if (g >= 0 && g < AGE_GROUP_COUNT) {
+                        SearchResultArray res = linearSearchByAgeGroup(*targetArr, (AgeGroup)g);
+                        printSearchResults(res, "Age Group == " + ageGroupLabel((AgeGroup)g));
+                    }
+                } else if (opt == 5) {
+                    int minHrs;
+                    cout << "Enter Minimum Stay Duration in Hours (e.g., 24): ";
+                    cin >> minHrs;
+                    SearchResultArray res = linearSearchByStayThreshold(*targetArr, minHrs);
+                    printSearchResults(res, "Stay Duration > " + to_string(minHrs) + " hours");
+                }
+            }
+
+            // ==========================================
+            // MODE L: LINKED LIST SEARCH SUBMENU
+            // ==========================================
+            else if (structType == 'l') {
+                cout << "\n=======================================================\n";
+                cout << "    SEARCHING EXPERIMENTS (LINKED LIST): " << facName << "\n";
+                cout << "=======================================================\n";
+                cout << " [1] Linear Search by Patient ID (Unsorted)\n";
+                cout << " [2] Linear Search by Patient ID (Sorted / Early Exit)\n";
+                cout << " [3] Linear Search by Care Type\n";
+                cout << " [4] Linear Search by Age Group\n";
+                cout << " [5] Linear Search by Visit Duration Threshold\n";
+                cout << "Enter search option: ";
+                int opt;
+                cin >> opt;
+
+                if (opt == 1) {
+                    string pid;
+                    cout << "Enter Patient ID (e.g., PT1010): ";
+                    cin >> pid;
+                    SearchResultLL res = linearSearchByIDLL(*targetLL, pid);
+                    printSearchResultsLL(res, "Patient ID == " + pid);
+                } else if (opt == 2) {
+                    string pid;
+                    cout << "Enter Patient ID (e.g., PT1010): ";
+                    cin >> pid;
+                    SearchResultLL res = sortedLinearSearchByIDLL(*targetLL, pid);
+                    printSearchResultsLL(res, "Patient ID == " + pid);
+                } else if (opt == 3) {
+                    string ct;
+                    cout << "Enter Care Type (e.g., Emergency, Outpatient): ";
+                    cin >> ct;
+                    SearchResultLL res = linearSearchByCareTypeLL(*targetLL, ct);
+                    printSearchResultsLL(res, "Care Type == " + ct);
+                } else if (opt == 4) {
+                    int g;
+                    cout << "Select Age Group (0=Pediatrics, 1=Young Adult, 2=Early Career, 3=Late Career, 4=Senior): ";
+                    cin >> g;
+                    if (g >= 0 && g < AGE_GROUP_COUNT) {
+                        SearchResultLL res = linearSearchByAgeGroupLL(*targetLL, (AgeGroup)g);
+                        printSearchResultsLL(res, "Age Group == " + ageGroupLabel((AgeGroup)g));
+                    }
+                } else if (opt == 5) {
+                    int minHrs;
+                    cout << "Enter Minimum Stay Duration in Hours (e.g., 24): ";
+                    cin >> minHrs;
+                    SearchResultLL res = linearSearchByStayThresholdLL(*targetLL, minHrs);
+                    printSearchResultsLL(res, "Stay Duration > " + to_string(minHrs) + " hours");
+                }
+            } else {
+                cout << "Invalid structure selection. Use 'a', 'l', or 'b'.\n";
+            }
         }
         
         else if (mainChoice == 99) {
