@@ -24,6 +24,27 @@ public:
         clear();
     }
 
+    // Copy Constructor (Deep Copy)
+    SinglyLinkedList(const SinglyLinkedList& other) : head(nullptr), tail(nullptr), size(0) {
+        Node* curr = other.head;
+        while (curr != nullptr) {
+            pushBack(curr->data);
+            curr = curr->next;
+        }
+    }
+    // Copy Assignment Operator (Deep Copy)
+    SinglyLinkedList& operator=(const SinglyLinkedList& other) {
+        if (this != &other) {
+            clear();
+            Node* curr = other.head;
+            while (curr != nullptr) {
+                pushBack(curr->data);
+                curr = curr->next;
+            }
+        }
+        return *this;
+    }
+
     void clear() {
         Node* curr = head;
         while (curr != nullptr) {
