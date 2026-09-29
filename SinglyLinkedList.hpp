@@ -20,6 +20,28 @@ private:
 public:
     SinglyLinkedList() : head(nullptr), tail(nullptr), size(0) {}
 
+    // Copy Constructor (Deep Copy)
+    SinglyLinkedList(const SinglyLinkedList& other) : head(nullptr), tail(nullptr), size(0) {
+        Node* curr = other.head;
+        while (curr != nullptr) {
+            pushBack(curr->data);
+            curr = curr->next;
+        }
+    }
+
+    // Copy Assignment Operator (Deep Copy)
+    SinglyLinkedList& operator=(const SinglyLinkedList& other) {
+        if (this != &other) {
+            clear();
+            Node* curr = other.head;
+            while (curr != nullptr) {
+                pushBack(curr->data);
+                curr = curr->next;
+            }
+        }
+        return *this;
+    }
+
     ~SinglyLinkedList() {
         clear();
     }
@@ -48,6 +70,19 @@ public:
 
     int getSize() const { return size; }
     Node* getHead() const { return head; }
+
+    // Updates the head pointer after an in-place sort that rewires node links (e.g. Merge Sort).
+    // Also recomputes the tail pointer by walking to the end of the new order.
+    void setHead(Node* newHead) {
+        head = newHead;
+        // Recompute tail so pushBack() stays correct after sorting
+        tail = head;
+        if (tail != nullptr) {
+            while (tail->next != nullptr) {
+                tail = tail->next;
+            }
+        }
+    }
 };
 
 #endif
