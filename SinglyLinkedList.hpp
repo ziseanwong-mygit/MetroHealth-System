@@ -20,7 +20,7 @@ private:
 public:
     SinglyLinkedList() : head(nullptr), tail(nullptr), size(0) {}
 
-    // Copy Constructor (Deep Copy)
+    // Copy constructor (deep copy)
     SinglyLinkedList(const SinglyLinkedList& other) : head(nullptr), tail(nullptr), size(0) {
         Node* curr = other.head;
         while (curr != nullptr) {
@@ -29,7 +29,7 @@ public:
         }
     }
 
-    // Copy Assignment Operator (Deep Copy)
+    // Copy assignment operator (deep copy)
     SinglyLinkedList& operator=(const SinglyLinkedList& other) {
         if (this != &other) {
             clear();
