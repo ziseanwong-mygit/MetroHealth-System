@@ -15,10 +15,18 @@ struct SearchResultLL {
     SinglyLinkedList matches;
     int comparisons;
     double executionTimeUs;
+    size_t memoryFootprintBytes;
+    size_t pointerOverheadBytes;
     string algorithmName;
 
     SearchResultLL() 
-        : comparisons(0), executionTimeUs(0.0), algorithmName("") {}
+        : comparisons(0), executionTimeUs(0.0), memoryFootprintBytes(0), pointerOverheadBytes(0), algorithmName("") {}
+
+    // Calculate Memory Footprint and Pointer Overhead in bytes
+    void calculateMetrics(){
+        memoryFootprintBytes = sizeof(SinglyLinkedList) + (size_t)matches.getSize() * sizeof(Node);
+        pointerOverheadBytes = (size_t)matches.getSize() * sizeof(Node*);
+    }
 };
 
 // Linear Search by Patient ID (Unsorted)
@@ -45,6 +53,8 @@ inline SearchResultLL linearSearchByIDLL(const SinglyLinkedList& list, const str
     chrono::duration<double, micro> elapsed = endTime - startTime;
     result.executionTimeUs = elapsed.count();
 
+    //Calculate Metrics
+    result.calculateMetrics();
     return result;
 }
 
@@ -70,6 +80,8 @@ inline SearchResultLL linearSearchByCareTypeLL(const SinglyLinkedList& list, con
     chrono::duration<double, micro> elapsed = endTime - startTime;
     result.executionTimeUs = elapsed.count();
 
+    //Calculate Metrics
+    result.calculateMetrics();
     return result;
 }
 
@@ -95,6 +107,37 @@ inline SearchResultLL linearSearchByAgeGroupLL(const SinglyLinkedList& list, Age
     chrono::duration<double, micro> elapsed = endTime - startTime;
     result.executionTimeUs = elapsed.count();
 
+    //Calculate Metrics
+    result.calculateMetrics();
+    return result;
+}
+
+// Linear Search by Age Group with Early Exit (Sorted)
+inline SearchResultLL sortedLinearSearchByAgeGroupLL(const SinglyLinkedList& list, AgeGroup targetGroup){
+    SearchResultLL result;
+    result.algorithmName = "Linked List Linear Search by Age Group (Sorted)";
+    
+    //Start timer
+    auto startTime = chrono::high_resolution_clock::now();
+
+    Node* current = list.getHead();
+    while(current != nullptr){
+        result.comparisons++;
+        if(current -> data.ageGroup == targetGroup){
+            result.matches.pushBack(current -> data);
+        } else if(current -> data.ageGroup > targetGroup){
+            break;
+        }
+        current = current -> next;
+    }
+
+    //Stop timer
+    auto endTime = chrono::high_resolution_clock::now();
+    chrono::duration<double, micro> elapsed = endTime - startTime;
+    result.executionTimeUs = elapsed.count();
+
+    //Calculate Metrics
+    result.calculateMetrics();
     return result;
 }
 
@@ -120,10 +163,46 @@ inline SearchResultLL linearSearchByStayThresholdLL(const SinglyLinkedList& list
     chrono::duration<double, micro> elapsed = endTime - startTime;
     result.executionTimeUs = elapsed.count();
 
+    //Calculate Metrics
+    result.calculateMetrics();
     return result;
 }
 
-// Linear Search by Patient ID with Early Termination (Sorted LL)
+// Linear Search by Visit Duration Threshold (Sorted)
+inline SearchResultLL sortedLinearSearchByStayThresholdLL(const SinglyLinkedList& list, int minHours){
+    SearchResultLL result;
+    result.algorithmName = "Linked List Linear Search by Stay Threshold (Sorted)";
+
+    //Start timer
+    auto startTime = chrono::high_resolution_clock::now();
+
+    //Find first node exceeds minHours
+    Node* current = list.getHead();
+    while (current != nullptr){
+        result.comparisons++;
+        if (current-> data.lengthOfStay > minHours){
+            break;
+        }
+        current = current -> next;
+    }
+
+    //Collect all matches starting from the node found
+    while (current != nullptr){
+        result.matches.pushBack(current -> data);
+        current = current -> next;
+    }
+
+    //Stop timer
+    auto endTime = chrono::high_resolution_clock::now();
+    chrono::duration<double, micro> elapsed = endTime - startTime;
+    result.executionTimeUs = elapsed.count();
+
+    //Calculate Metrics
+    result.calculateMetrics();
+    return result;
+}
+
+// Linear Search by Patient ID with Early Exit (Sorted)
 inline SearchResultLL sortedLinearSearchByIDLL(const SinglyLinkedList& list, const string& targetID){
     SearchResultLL result;
     result.algorithmName = "Linked List Linear Search by Patient ID (Sorted)";
@@ -151,6 +230,64 @@ inline SearchResultLL sortedLinearSearchByIDLL(const SinglyLinkedList& list, con
     chrono::duration<double, micro> elapsed = endTime - startTime;
     result.executionTimeUs = elapsed.count();
 
+    //Calculate Metrics
+    result.calculateMetrics();
+    return result;
+}
+
+// Linear Search by Total Cost Range (Unsorted)
+inline SearchResultLL linearSearchByTotalCostRangeLL(const SinglyLinkedList& list, double minCost, double maxCost){
+    SearchResultLL result;
+    result.algorithmName = "Linked List Linear Search by Cost Range (Unsorted)";
+
+    //Start timer
+    auto startTime = chrono::high_resolution_clock::now();
+
+    Node* current = list.getHead();
+    while (current != nullptr){
+        result.comparisons++;
+        if(current -> data.totalCost >= minCost && current -> data.totalCost <= maxCost){
+            result.matches.pushBack(current -> data);
+        }
+        current = current -> next;
+    }
+
+    //Stop timer
+    auto endTime = chrono::high_resolution_clock::now();
+    chrono::duration<double, micro> elapsed = endTime - startTime;
+    result.executionTimeUs = elapsed.count();
+
+    //Calculate Metrics
+    result.calculateMetrics();
+    return result;
+}
+
+// Linear Search by Total Cost Range with Early Exit (Sorted)
+inline SearchResultLL sortedLinearSearchByTotalCostRangeLL(const SinglyLinkedList& list, double minCost, double maxCost){
+    SearchResultLL result;
+    result.algorithmName = "Linked List Linear Search by Cost Range (Sorted)";
+
+    //Start timer
+    auto startTime = chrono::high_resolution_clock::now();
+
+    Node* current = list.getHead();
+    while (current != nullptr){
+        result.comparisons++;
+        if(current -> data.totalCost >= minCost && current -> data.totalCost <= maxCost){
+            result.matches.pushBack(current -> data);
+        } else if (current -> data.totalCost > maxCost){
+            break;
+        }
+        current = current -> next;
+    }
+
+    //Stop timer
+    auto endTime = chrono::high_resolution_clock::now();
+    chrono::duration<double, micro> elapsed = endTime - startTime;
+    result.executionTimeUs = elapsed.count();
+
+    //Calculate Metrics
+    result.calculateMetrics();
     return result;
 }
 
@@ -163,6 +300,8 @@ inline void printSearchResultsLL(const SearchResultLL& result, const string& que
     cout << left << setw(22) << "Algorithm: "          << result.algorithmName << "\n";
     cout << left << setw(22) << "Comparisons: "        << result.comparisons << "\n";
     cout << left << setw(22) << "Execution Time: "     << fixed << setprecision(2) << result.executionTimeUs << " us\n";
+    cout << left << setw(22) << "Memory Footprint: "   << result.memoryFootprintBytes << " Bytes\n";
+    cout << left << setw(22) << "Pointer Overhead: "   << result.pointerOverheadBytes << " Bytes\n";
     cout << left << setw(22) << "Total Matches Found: " << result.matches.getSize() << "\n";
     cout << "--------------------------------------------------------------------------------------------------\n";
 

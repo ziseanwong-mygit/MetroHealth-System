@@ -5,7 +5,7 @@
 
 #include "SortUtils.hpp"
 
-// ---------------------------Quick Sort Algorithm (Dynamic Array)---------------------------
+// ---------------------------Merge Sort Algorithm (Dynamic Array)---------------------------
 
 // Internal merge step for dynamic array
 inline void mergeArray(
