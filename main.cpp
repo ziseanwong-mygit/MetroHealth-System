@@ -352,6 +352,7 @@ int main() {
                     if (!ct.empty()) {
                         SearchResultArray res = linearSearchByCareType(*targetArr, ct);
                         printSearchResults(res, "Care Type == " + ct);
+                        printSearchPerformanceSingle(res);
                     }
 
                 } else if (opt == 3) {
@@ -471,6 +472,7 @@ int main() {
                     if (!ct.empty()) {
                         SearchResultLL res = linearSearchByCareTypeLL(*targetLL, ct);
                         printSearchResultsLL(res, "Care Type == " + ct);
+                        printSearchPerformanceSingleLL(res);
                     }
 
                 } else if (opt == 3) {

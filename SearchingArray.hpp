@@ -334,15 +334,10 @@ inline SearchResultArray jumpSearchByTotalCostRange(const DynamicArray& arr, dou
 // Helper function to display result in console
 inline void printSearchResults(const SearchResultArray& result, const string& queryDescription, int displayLimit = 15) {
     cout << "\n==================================================================================================\n";
-    cout << "                                SEARCH RESULTS                               \n";
+    cout << "                                    PATIENT SEARCH RESULTS                                        \n";
     cout << "==================================================================================================\n";
-    cout << left << setw(22) << "Query:" << queryDescription << "\n";
-    cout << left << setw(22) << "Algorithm: " << result.algorithmName << "\n";
-    cout << left << setw(22) << "Comparisons: " << result.comparisons << "\n";
-    cout << left << setw(22) << "Execution Time: " << fixed << setprecision(2) << result.executionTimeUs << " us\n";
-    cout << left << setw(22) << "Memory Footprint: " << result.memoryFootprintBytes << " Bytes\n";
-    cout << left << setw(22) << "Pointer Overhead: " << result.pointerOverheadBytes << " Bytes (0%)\n";
-    cout << left << setw(22) << "Total Matches Found: " << result.matches.getSize() << "\n";
+    cout << left << setw(22) << "Query:"               << queryDescription << "\n";
+    cout << left << setw(22) << "Total Matches Found:" << result.matches.getSize() << "\n";
     cout << "--------------------------------------------------------------------------------------------------\n";
 
     if(result.matches.getSize() == 0){

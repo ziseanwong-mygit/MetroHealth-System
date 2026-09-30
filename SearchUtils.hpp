@@ -13,96 +13,140 @@ using namespace std;
 
 // 1. Array: Unsorted vs. Sorted Search Comparison Table
 inline void printSearchComparison(const SearchResultArray& unsortedRes, const SearchResultArray& sortedRes) {
-    cout << "\n========================================================================================================================\n";
-    cout << "                             SEARCH PERFORMANCE COMPARISON (UNSORTED vs SORTED)                                         \n";
-    cout << "========================================================================================================================\n";
-    cout << left << setw(50) << "Algorithm Name" 
-         << right << setw(14) << "Comparisons" 
-         << setw(16) << "Time (us)" 
-         << setw(18) << "Memory (Bytes)" 
-         << setw(10) << "Matches" << "\n";
-    cout << "------------------------------------------------------------------------------------------------------------------------\n";
-    cout << left << setw(50) << unsortedRes.algorithmName
-         << right << setw(14) << unsortedRes.comparisons
-         << fixed << setprecision(2) << setw(16) << unsortedRes.executionTimeUs
-         << setw(18) << unsortedRes.memoryFootprintBytes
-         << setw(10) << unsortedRes.matches.getSize() << "\n";
-    cout << left << setw(50) << sortedRes.algorithmName
-         << right << setw(14) << sortedRes.comparisons
-         << fixed << setprecision(2) << setw(16) << sortedRes.executionTimeUs
-         << setw(18) << sortedRes.memoryFootprintBytes
-         << setw(10) << sortedRes.matches.getSize() << "\n";
-    cout << "========================================================================================================================\n";
-}
-
-// 2. Linked List: Unsorted vs. Sorted Search Comparison Table
-inline void printSearchComparisonLL(const SearchResultLL& unsortedRes, const SearchResultLL& sortedRes) {
-    cout << "\n======================================================================================================================================\n";
-    cout << "                                SEARCH PERFORMANCE COMPARISON (UNSORTED vs SORTED - LINKED LIST)                                      \n";
-    cout << "======================================================================================================================================\n";
-    cout << left << setw(52) << "Algorithm Name" 
+    cout << "\n====================================================================================================================================\n";
+    cout << "                                     SEARCH PERFORMANCE COMPARISON (UNSORTED vs SORTED)                                             \n";
+    cout << "====================================================================================================================================\n";
+    cout << left << setw(56) << "Algorithm Name" 
          << right << setw(14) << "Comparisons" 
          << setw(16) << "Time (us)" 
          << setw(18) << "Memory (Bytes)" 
          << setw(18) << "Pointer O/H (B)"
          << setw(10) << "Matches" << "\n";
-    cout << "--------------------------------------------------------------------------------------------------------------------------------------\n";
-    cout << left << setw(52) << unsortedRes.algorithmName
+    cout << "------------------------------------------------------------------------------------------------------------------------------------\n";
+    cout << left << setw(56) << unsortedRes.algorithmName
          << right << setw(14) << unsortedRes.comparisons
          << fixed << setprecision(2) << setw(16) << unsortedRes.executionTimeUs
          << setw(18) << unsortedRes.memoryFootprintBytes
          << setw(18) << unsortedRes.pointerOverheadBytes
          << setw(10) << unsortedRes.matches.getSize() << "\n";
-    cout << left << setw(52) << sortedRes.algorithmName
+    cout << left << setw(56) << sortedRes.algorithmName
          << right << setw(14) << sortedRes.comparisons
          << fixed << setprecision(2) << setw(16) << sortedRes.executionTimeUs
          << setw(18) << sortedRes.memoryFootprintBytes
          << setw(18) << sortedRes.pointerOverheadBytes
          << setw(10) << sortedRes.matches.getSize() << "\n";
-    cout << "======================================================================================================================================\n";
+    cout << "====================================================================================================================================\n";
 }
 
-// 3. Head-to-Head Benchmark: Array vs Linked List (Unsorted & Sorted)
+// 2. Linked List: Unsorted vs. Sorted Search Comparison Table
+inline void printSearchComparisonLL(const SearchResultLL& unsortedRes, const SearchResultLL& sortedRes) {
+    cout << "\n====================================================================================================================================\n";
+    cout << "                                SEARCH PERFORMANCE COMPARISON (UNSORTED vs SORTED - LINKED LIST)                                    \n";
+    cout << "====================================================================================================================================\n";
+    cout << left << setw(56) << "Algorithm Name" 
+         << right << setw(14) << "Comparisons" 
+         << setw(16) << "Time (us)" 
+         << setw(18) << "Memory (Bytes)" 
+         << setw(18) << "Pointer O/H (B)"
+         << setw(10) << "Matches" << "\n";
+    cout << "------------------------------------------------------------------------------------------------------------------------------------\n";
+    cout << left << setw(56) << unsortedRes.algorithmName
+         << right << setw(14) << unsortedRes.comparisons
+         << fixed << setprecision(2) << setw(16) << unsortedRes.executionTimeUs
+         << setw(18) << unsortedRes.memoryFootprintBytes
+         << setw(18) << unsortedRes.pointerOverheadBytes
+         << setw(10) << unsortedRes.matches.getSize() << "\n";
+    cout << left << setw(56) << sortedRes.algorithmName
+         << right << setw(14) << sortedRes.comparisons
+         << fixed << setprecision(2) << setw(16) << sortedRes.executionTimeUs
+         << setw(18) << sortedRes.memoryFootprintBytes
+         << setw(18) << sortedRes.pointerOverheadBytes
+         << setw(10) << sortedRes.matches.getSize() << "\n";
+    cout << "====================================================================================================================================\n";
+}
+
+// 3. Single Search Performance Table (for Care Type or standalone searches)
+inline void printSearchPerformanceSingle(const SearchResultArray& res) {
+    cout << "\n====================================================================================================================================\n";
+    cout << "                                                 SEARCH PERFORMANCE SUMMARY (ARRAY)                                                 \n";
+    cout << "====================================================================================================================================\n";
+    cout << left << setw(56) << "Algorithm Name" 
+         << right << setw(14) << "Comparisons" 
+         << setw(16) << "Time (us)" 
+         << setw(18) << "Memory (Bytes)" 
+         << setw(18) << "Pointer O/H (B)"
+         << setw(10) << "Matches" << "\n";
+    cout << "------------------------------------------------------------------------------------------------------------------------------------\n";
+    cout << left << setw(56) << res.algorithmName
+         << right << setw(14) << res.comparisons
+         << fixed << setprecision(2) << setw(16) << res.executionTimeUs
+         << setw(18) << res.memoryFootprintBytes
+         << setw(18) << res.pointerOverheadBytes
+         << setw(10) << res.matches.getSize() << "\n";
+    cout << "====================================================================================================================================\n";
+}
+
+inline void printSearchPerformanceSingleLL(const SearchResultLL& res) {
+    cout << "\n====================================================================================================================================\n";
+    cout << "                                             SEARCH PERFORMANCE SUMMARY (LINKED LIST)                                               \n";
+    cout << "====================================================================================================================================\n";
+    cout << left << setw(56) << "Algorithm Name" 
+         << right << setw(14) << "Comparisons" 
+         << setw(16) << "Time (us)" 
+         << setw(18) << "Memory (Bytes)" 
+         << setw(18) << "Pointer O/H (B)"
+         << setw(10) << "Matches" << "\n";
+    cout << "------------------------------------------------------------------------------------------------------------------------------------\n";
+    cout << left << setw(56) << res.algorithmName
+         << right << setw(14) << res.comparisons
+         << fixed << setprecision(2) << setw(16) << res.executionTimeUs
+         << setw(18) << res.memoryFootprintBytes
+         << setw(18) << res.pointerOverheadBytes
+         << setw(10) << res.matches.getSize() << "\n";
+    cout << "====================================================================================================================================\n";
+}
+
+// 4. Head-to-Head Benchmark: Array vs Linked List (Unsorted & Sorted)
 inline void printHeadToHeadBenchmark(const SearchResultArray& arrUnsorted, const SearchResultArray& arrSorted,
                                      const SearchResultLL& llUnsorted, const SearchResultLL& llSorted) {
-    cout << "\n======================================================================================================================================\n";
-    cout << "                                     HEAD-TO-HEAD BENCHMARK: ARRAY vs SINGLY LINKED LIST                                              \n";
-    cout << "======================================================================================================================================\n";
-    cout << left << setw(50) << "Algorithm & Structure"
+    cout << "\n====================================================================================================================================\n";
+    cout << "                                     HEAD-TO-HEAD BENCHMARK: ARRAY vs SINGLY LINKED LIST                                            \n";
+    cout << "====================================================================================================================================\n";
+    cout << left << setw(56) << "Algorithm & Structure"
          << right << setw(14) << "Comparisons" 
          << setw(16) << "Time (us)" 
          << setw(18) << "Memory (Bytes)" 
          << setw(18) << "Pointer O/H (B)" 
          << setw(10) << "Matches" << "\n";
-    cout << "--------------------------------------------------------------------------------------------------------------------------------------\n";
+    cout << "------------------------------------------------------------------------------------------------------------------------------------\n";
     // Unsorted comparison
-    cout << left << setw(50) << arrUnsorted.algorithmName
+    cout << left << setw(56) << arrUnsorted.algorithmName
          << right << setw(14) << arrUnsorted.comparisons
          << fixed << setprecision(2) << setw(16) << arrUnsorted.executionTimeUs
          << setw(18) << arrUnsorted.memoryFootprintBytes
          << setw(18) << arrUnsorted.pointerOverheadBytes
          << setw(10) << arrUnsorted.matches.getSize() << "\n";
-    cout << left << setw(50) << llUnsorted.algorithmName
+    cout << left << setw(56) << llUnsorted.algorithmName
          << right << setw(14) << llUnsorted.comparisons
          << fixed << setprecision(2) << setw(16) << llUnsorted.executionTimeUs
          << setw(18) << llUnsorted.memoryFootprintBytes
          << setw(18) << llUnsorted.pointerOverheadBytes
          << setw(10) << llUnsorted.matches.getSize() << "\n";
-    cout << "--------------------------------------------------------------------------------------------------------------------------------------\n";
+    cout << "------------------------------------------------------------------------------------------------------------------------------------\n";
     // Sorted comparison
-    cout << left << setw(50) << arrSorted.algorithmName
+    cout << left << setw(56) << arrSorted.algorithmName
          << right << setw(14) << arrSorted.comparisons
          << fixed << setprecision(2) << setw(16) << arrSorted.executionTimeUs
          << setw(18) << arrSorted.memoryFootprintBytes
          << setw(18) << arrSorted.pointerOverheadBytes
          << setw(10) << arrSorted.matches.getSize() << "\n";
-    cout << left << setw(50) << llSorted.algorithmName
+    cout << left << setw(56) << llSorted.algorithmName
          << right << setw(14) << llSorted.comparisons
          << fixed << setprecision(2) << setw(16) << llSorted.executionTimeUs
          << setw(18) << llSorted.memoryFootprintBytes
          << setw(18) << llSorted.pointerOverheadBytes
          << setw(10) << llSorted.matches.getSize() << "\n";
-    cout << "======================================================================================================================================\n";
+    cout << "====================================================================================================================================\n";
 
     // Summary Insights & Architectural Trade-offs (Task 8b & 8c)
     cout << "\n[Performance & Architectural Trade-off Analysis - Tasks 8b & 8c]:\n";

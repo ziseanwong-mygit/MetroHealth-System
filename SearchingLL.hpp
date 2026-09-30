@@ -294,15 +294,10 @@ inline SearchResultLL sortedLinearSearchByTotalCostRangeLL(const SinglyLinkedLis
 //Helper function to display LL search result 
 inline void printSearchResultsLL(const SearchResultLL& result, const string& queryDescription, int displayLimit = 15){
     cout << "\n==================================================================================================\n";
-    cout << "                                SEARCH RESULTS (LINKED LIST)                                      \n";
+    cout << "                                PATIENT SEARCH RESULTS (LINKED LIST)                              \n";
     cout << "==================================================================================================\n";
     cout << left << setw(22) << "Query:"               << queryDescription << "\n";
-    cout << left << setw(22) << "Algorithm: "          << result.algorithmName << "\n";
-    cout << left << setw(22) << "Comparisons: "        << result.comparisons << "\n";
-    cout << left << setw(22) << "Execution Time: "     << fixed << setprecision(2) << result.executionTimeUs << " us\n";
-    cout << left << setw(22) << "Memory Footprint: "   << result.memoryFootprintBytes << " Bytes\n";
-    cout << left << setw(22) << "Pointer Overhead: "   << result.pointerOverheadBytes << " Bytes\n";
-    cout << left << setw(22) << "Total Matches Found: " << result.matches.getSize() << "\n";
+    cout << left << setw(22) << "Total Matches Found:" << result.matches.getSize() << "\n";
     cout << "--------------------------------------------------------------------------------------------------\n";
 
     if(result.matches.getSize() == 0){
