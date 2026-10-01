@@ -8,6 +8,7 @@
 #include "BubbleSort.hpp"
 #include "QuickSort.hpp"
 #include "MergeSort.hpp"
+#include "AllFacilitiesSort.hpp"
 
 #include <iostream>
 #include <iomanip>
@@ -190,8 +191,12 @@ int main() {
 
                 // Determine the sorting criterion based on user input
                 SortCriterion criterion = SORT_BY_AGE;
-                if (attrChoice == 2) criterion = SORT_BY_VISIT_DURATION;
-                else if (attrChoice == 3) criterion = SORT_BY_TOTAL_COST;
+                if (attrChoice == 2) {
+                    criterion = SORT_BY_VISIT_DURATION;
+                }
+                else if (attrChoice == 3) {
+                    criterion = SORT_BY_TOTAL_COST;
+                }
 
                 // Step 4: User selects sort order
                 cout << "\n Select an ordering:\n";
@@ -212,12 +217,12 @@ int main() {
                     } else if (datasetChoice == 3) {
                         runSortingExperiment(facC_Arr, facC_LL, "Facility C", criterion, order);
                     } else if (datasetChoice == 4) {
-                        cout << "\n>>> SORTING FACILITY A <<<\n";
-                        runSortingExperiment(facA_Arr, facA_LL, "Facility A", criterion, order);
-                        cout << "\n>>> SORTING FACILITY B <<<\n";
-                        runSortingExperiment(facB_Arr, facB_LL, "Facility B", criterion, order);
-                        cout << "\n>>> SORTING FACILITY C <<<\n";
-                        runSortingExperiment(facC_Arr, facC_LL, "Facility C", criterion, order);
+                        runBubbleSortAllFacilities(
+                            facA_Arr, facA_LL,
+                            facB_Arr, facB_LL,
+                            facC_Arr, facC_LL,
+                            criterion, order
+                        );
                     } else {
                         cout << "Invalid dataset selection.\n";
                     }
@@ -230,12 +235,12 @@ int main() {
                     } else if (datasetChoice == 3) {
                         runQuickSortExperiment(facC_Arr, facC_LL, "Facility C", criterion, order);
                     } else if (datasetChoice == 4) {
-                        cout << "\n>>> SORTING FACILITY A <<<\n";
-                        runQuickSortExperiment(facA_Arr, facA_LL, "Facility A", criterion, order);
-                        cout << "\n>>> SORTING FACILITY B <<<\n";
-                        runQuickSortExperiment(facB_Arr, facB_LL, "Facility B", criterion, order);
-                        cout << "\n>>> SORTING FACILITY C <<<\n";
-                        runQuickSortExperiment(facC_Arr, facC_LL, "Facility C", criterion, order);
+                        runQuickSortAllFacilities(
+                            facA_Arr, facA_LL,
+                            facB_Arr, facB_LL,
+                            facC_Arr, facC_LL,
+                            criterion, order
+                        );
                     } else {
                         cout << "Invalid dataset selection.\n";
                     }
@@ -248,12 +253,12 @@ int main() {
                     } else if (datasetChoice == 3) {
                         runMergeSortExperiment(facC_Arr, facC_LL, "Facility C", criterion, order);
                     } else if (datasetChoice == 4) {
-                        cout << "\n>>> SORTING FACILITY A <<<\n";
-                        runMergeSortExperiment(facA_Arr, facA_LL, "Facility A", criterion, order);
-                        cout << "\n>>> SORTING FACILITY B <<<\n";
-                        runMergeSortExperiment(facB_Arr, facB_LL, "Facility B", criterion, order);
-                        cout << "\n>>> SORTING FACILITY C <<<\n";
-                        runMergeSortExperiment(facC_Arr, facC_LL, "Facility C", criterion, order);
+                        runMergeSortAllFacilities(
+                            facA_Arr, facA_LL,
+                            facB_Arr, facB_LL,
+                            facC_Arr, facC_LL,
+                            criterion, order
+                        );
                     } else {
                         cout << "Invalid dataset selection.\n";
                     }
