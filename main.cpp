@@ -10,6 +10,10 @@
 #include "MergeSort.hpp"
 #include "AllFacilitiesSort.hpp"
 
+#include "SearchingArray.hpp"
+#include "SearchingLL.hpp"
+#include "SearchUtils.hpp"
+
 #include <iostream>
 #include <iomanip>
 #include <string>
@@ -266,15 +270,287 @@ int main() {
             }
         }
         
-        // Section C: Searching Task (For Member 3/4)
+                // Section C: Searching Task (Array & Linked List)
         else if (mainChoice == 5) {
-            int searchMethod;
-            cout << "Select Searching Method:\n";
-            cout << " [1] Method 1\n";
-            cout << " [2] Method 2\n";
-            cout << "Choice: ";
-            cin >> searchMethod;
-            cout << "\n[Executing Searching Method " << searchMethod << "] (Placeholder)...\n";
+            char structType;
+            int datasetNum;
+            cout << "\nEnter structure (a = Array, l = Linked List, b = Both / Head-to-Head Benchmark)\n"
+                 << "and Dataset (1, 2, or 3) [e.g., a 1 or b 2]: ";
+            cin >> structType >> datasetNum;
+
+            DynamicArray* targetArr = nullptr;
+            SinglyLinkedList* targetLL = nullptr;
+            string facName = "";
+
+            if (datasetNum == 1) { targetArr = &facA_Arr; targetLL = &facA_LL; facName = "Facility A"; }
+            else if (datasetNum == 2) { targetArr = &facB_Arr; targetLL = &facB_LL; facName = "Facility B"; }
+            else if (datasetNum == 3) { targetArr = &facC_Arr; targetLL = &facC_LL; facName = "Facility C"; }
+            else {
+                cout << "Invalid dataset selection.\n";
+                continue;
+            }
+
+            // ==========================================
+            // MODE B: HEAD-TO-HEAD COMPARISON (Array vs LL)
+            // ==========================================
+            if (structType == 'b') {
+                string pid;
+                cout << "\n=======================================================\n";
+                cout << "   COMPREHENSIVE BENCHMARK (ARRAY vs LINKED LIST): " << facName << "\n";
+                cout << "=======================================================\n";
+                cout << "Enter Patient ID to benchmark (e.g., PT1050): ";
+                cin >> pid;
+
+                // 1. Array Searches
+                SearchResultArray arrLin = linearSearchByID(*targetArr, pid);
+                SearchResultArray arrBin = binarySearchByID(*targetArr, pid);
+
+                // 2. Linked List Searches
+                SearchResultLL llLin = linearSearchByIDLL(*targetLL, pid);
+                SearchResultLL llSort = sortedLinearSearchByIDLL(*targetLL, pid);
+
+                printHeadToHeadBenchmark(arrLin, arrBin, llLin, llSort);
+            }
+
+            // ==========================================
+            // MODE A: ARRAY SEARCH SUBMENU
+            // ==========================================
+            else if (structType == 'a') {
+                cout << "\n=======================================================\n";
+                cout << "       SEARCHING EXPERIMENTS (ARRAY): " << facName << "\n";
+                cout << "=======================================================\n";
+                cout << " [1] Search by Patient ID (Unsorted Linear vs. Sorted Binary)\n";
+                cout << " [2] Search by Care Type (Linear Search)\n";
+                cout << " [3] Search by Age Group (Unsorted Linear vs. Sorted Jump Search)\n";
+                cout << " [4] Search by Visit Duration Threshold (Unsorted Linear vs. Sorted Jump Search)\n";
+                cout << " [5] Search by Total Cost Range (Unsorted Linear vs. Sorted Jump Search)\n";
+                cout << "Enter search option (1-5): ";
+                int opt;
+                cin >> opt;
+
+                if (opt == 1) {
+                    string pid;
+                    cout << "Enter Patient ID (e.g., PT1010): ";
+                    cin >> pid;
+
+                    SearchResultArray unsortedRes = linearSearchByID(*targetArr, pid);
+                    SearchResultArray sortedRes = binarySearchByID(*targetArr, pid);
+
+                    printSearchResults(sortedRes, "Patient ID == " + pid);
+                    printSearchComparison(unsortedRes, sortedRes);
+
+                } else if (opt == 2) {
+                    cout << "Select Care Type: [1] Emergency [2] Inpatient [3] Outpatient [4] Vaccination [5] Rehabilitation [6] Routine Checkup: ";
+                    int ctChoice;
+                    cin >> ctChoice;
+                    string ct;
+                    if (ctChoice == 1) ct = "Emergency";
+                    else if (ctChoice == 2) ct = "Inpatient";
+                    else if (ctChoice == 3) ct = "Outpatient";
+                    else if (ctChoice == 4) ct = "Vaccination";
+                    else if (ctChoice == 5) ct = "Rehabilitation";
+                    else if (ctChoice == 6) ct = "Routine Checkup";
+                    else {
+                        cout << "Invalid Care Type selection.\n";
+                    }
+
+                    if (!ct.empty()) {
+                        SearchResultArray res = linearSearchByCareType(*targetArr, ct);
+                        printSearchResults(res, "Care Type == " + ct);
+                        printSearchPerformanceSingle(res);
+                    }
+
+                } else if (opt == 3) {
+                    int g;
+                    cout << "Select Age Group (0=Pediatrics, 1=Young Adult, 2=Early Career, 3=Late Career, 4=Senior): ";
+                    cin >> g;
+                    if (g >= 0 && g < AGE_GROUP_COUNT) {
+                        AgeGroup targetGroup = (AgeGroup)g;
+
+                        // 1. Unsorted search
+                        SearchResultArray unsortedRes = linearSearchByAgeGroup(*targetArr, targetGroup);
+                        printSearchResults(unsortedRes, "Age Group == " + ageGroupLabel(targetGroup));
+
+                        // 2. Sort copy by Age ascending
+                        DynamicArray sortedArr = *targetArr;
+                        SortPerformanceMetrics metrics;
+                        quickSortArray(sortedArr, SORT_BY_AGE, ASCENDING, facName, metrics);
+
+                        // 3. Sorted Jump Search
+                        SearchResultArray sortedRes = jumpSearchByAgeGroup(sortedArr, targetGroup);
+
+                        // 4. Comparison Table
+                        printSearchComparison(unsortedRes, sortedRes);
+                    } else {
+                        cout << "Invalid Age Group selection.\n";
+                    }
+
+                } else if (opt == 4) {
+                    int minHrs;
+                    cout << "Enter Minimum Stay Duration in Hours (e.g., 24): ";
+                    cin >> minHrs;
+
+                    // 1. Unsorted search
+                    SearchResultArray unsortedRes = linearSearchByStayThreshold(*targetArr, minHrs);
+                    printSearchResults(unsortedRes, "Stay Duration > " + to_string(minHrs) + " hours");
+
+                    // 2. Sort copy by Visit Duration ascending
+                    DynamicArray sortedArr = *targetArr;
+                    SortPerformanceMetrics metrics;
+                    quickSortArray(sortedArr, SORT_BY_VISIT_DURATION, ASCENDING, facName, metrics);
+
+                    // 3. Sorted Jump Search
+                    SearchResultArray sortedRes = jumpSearchByStayThreshold(sortedArr, minHrs);
+
+                    // 4. Comparison Table
+                    printSearchComparison(unsortedRes, sortedRes);
+
+                } else if (opt == 5) {
+                    double minCost, maxCost;
+                    cout << "Enter Minimum Total Cost (MYR): ";
+                    cin >> minCost;
+                    cout << "Enter Maximum Total Cost (MYR): ";
+                    cin >> maxCost;
+
+                    // 1. Unsorted search
+                    SearchResultArray unsortedRes = linearSearchByTotalCostRange(*targetArr, minCost, maxCost);
+                    printSearchResults(unsortedRes, "Total Cost between MYR " + to_string((int)minCost) + " and MYR " + to_string((int)maxCost));
+
+                    // 2. Sort copy by Total Cost ascending
+                    DynamicArray sortedArr = *targetArr;
+                    SortPerformanceMetrics metrics;
+                    quickSortArray(sortedArr, SORT_BY_TOTAL_COST, ASCENDING, facName, metrics);
+
+                    // 3. Sorted Jump Search
+                    SearchResultArray sortedRes = jumpSearchByTotalCostRange(sortedArr, minCost, maxCost);
+
+                    // 4. Comparison Table
+                    printSearchComparison(unsortedRes, sortedRes);
+
+                } else {
+                    cout << "Invalid search option.\n";
+                }
+            }
+
+            // ==========================================
+            // MODE L: LINKED LIST SEARCH SUBMENU
+            // ==========================================
+            else if (structType == 'l') {
+                cout << "\n=======================================================\n";
+                cout << "    SEARCHING EXPERIMENTS (LINKED LIST): " << facName << "\n";
+                cout << "=======================================================\n";
+                cout << " [1] Search by Patient ID (Unsorted Linear vs. Sorted Early-Exit)\n";
+                cout << " [2] Search by Care Type (Linear Search)\n";
+                cout << " [3] Search by Age Group (Unsorted Linear vs. Sorted Early-Exit)\n";
+                cout << " [4] Search by Visit Duration Threshold (Unsorted Linear vs. Sorted Early-Exit)\n";
+                cout << " [5] Search by Total Cost Range (Unsorted Linear vs. Sorted Early-Exit)\n";
+                cout << "Enter search option (1-5): ";
+                int opt;
+                cin >> opt;
+
+                if (opt == 1) {
+                    string pid;
+                    cout << "Enter Patient ID (e.g., PT1010): ";
+                    cin >> pid;
+
+                    SearchResultLL unsortedRes = linearSearchByIDLL(*targetLL, pid);
+                    SearchResultLL sortedRes = sortedLinearSearchByIDLL(*targetLL, pid);
+
+                    printSearchResultsLL(sortedRes, "Patient ID == " + pid);
+                    printSearchComparisonLL(unsortedRes, sortedRes);
+
+                } else if (opt == 2) {
+                    cout << "Select Care Type: [1] Emergency [2] Inpatient [3] Outpatient [4] Vaccination [5] Rehabilitation [6] Routine Checkup: ";
+                    int ctChoice;
+                    cin >> ctChoice;
+                    string ct;
+                    if (ctChoice == 1) ct = "Emergency";
+                    else if (ctChoice == 2) ct = "Inpatient";
+                    else if (ctChoice == 3) ct = "Outpatient";
+                    else if (ctChoice == 4) ct = "Vaccination";
+                    else if (ctChoice == 5) ct = "Rehabilitation";
+                    else if (ctChoice == 6) ct = "Routine Checkup";
+                    else {
+                        cout << "Invalid Care Type selection.\n";
+                    }
+
+                    if (!ct.empty()) {
+                        SearchResultLL res = linearSearchByCareTypeLL(*targetLL, ct);
+                        printSearchResultsLL(res, "Care Type == " + ct);
+                        printSearchPerformanceSingleLL(res);
+                    }
+
+                } else if (opt == 3) {
+                    int g;
+                    cout << "Select Age Group (0=Pediatrics, 1=Young Adult, 2=Early Career, 3=Late Career, 4=Senior): ";
+                    cin >> g;
+                    if (g >= 0 && g < AGE_GROUP_COUNT) {
+                        AgeGroup targetGroup = (AgeGroup)g;
+
+                        // 1. Unsorted search
+                        SearchResultLL unsortedRes = linearSearchByAgeGroupLL(*targetLL, targetGroup);
+                        printSearchResultsLL(unsortedRes, "Age Group == " + ageGroupLabel(targetGroup));
+
+                        // 2. Sort copy by Age ascending
+                        SinglyLinkedList sortedLL = *targetLL;
+                        SortPerformanceMetrics metrics;
+                        mergeSortLinkedList(sortedLL, SORT_BY_AGE, ASCENDING, facName, metrics);
+
+                        // 3. Sorted Early-Exit Search
+                        SearchResultLL sortedRes = sortedLinearSearchByAgeGroupLL(sortedLL, targetGroup);
+
+                        // 4. Comparison Table
+                        printSearchComparisonLL(unsortedRes, sortedRes);
+                    } else {
+                        cout << "Invalid Age Group selection.\n";
+                    }
+
+                } else if (opt == 4) {
+                    int minHrs;
+                    cout << "Enter Minimum Stay Duration in Hours (e.g., 24): ";
+                    cin >> minHrs;
+
+                    // 1. Unsorted search
+                    SearchResultLL unsortedRes = linearSearchByStayThresholdLL(*targetLL, minHrs);
+                    printSearchResultsLL(unsortedRes, "Stay Duration > " + to_string(minHrs) + " hours");
+
+                    // 2. Sort copy by Visit Duration ascending
+                    SinglyLinkedList sortedLL = *targetLL;
+                    SortPerformanceMetrics metrics;
+                    mergeSortLinkedList(sortedLL, SORT_BY_VISIT_DURATION, ASCENDING, facName, metrics);
+
+                    // 3. Sorted Search
+                    SearchResultLL sortedRes = sortedLinearSearchByStayThresholdLL(sortedLL, minHrs);
+
+                    // 4. Comparison Table
+                    printSearchComparisonLL(unsortedRes, sortedRes);
+
+                } else if (opt == 5) {
+                    double minCost, maxCost;
+                    cout << "Enter Minimum Total Cost (MYR): ";
+                    cin >> minCost;
+                    cout << "Enter Maximum Total Cost (MYR): ";
+                    cin >> maxCost;
+
+                    // 1. Unsorted search
+                    SearchResultLL unsortedRes = linearSearchByTotalCostRangeLL(*targetLL, minCost, maxCost);
+                    printSearchResultsLL(unsortedRes, "Total Cost between MYR " + to_string((int)minCost) + " and MYR " + to_string((int)maxCost));
+
+                    // 2. Sort copy by Total Cost ascending
+                    SinglyLinkedList sortedLL = *targetLL;
+                    SortPerformanceMetrics metrics;
+                    mergeSortLinkedList(sortedLL, SORT_BY_TOTAL_COST, ASCENDING, facName, metrics);
+
+                    // 3. Sorted Early-Exit Search
+                    SearchResultLL sortedRes = sortedLinearSearchByTotalCostRangeLL(sortedLL, minCost, maxCost);
+
+                    // 4. Comparison Table
+                    printSearchComparisonLL(unsortedRes, sortedRes);
+
+                } else {
+                    cout << "Invalid search option.\n";
+                }
+            }
         }
         
         else if (mainChoice == 99) {
