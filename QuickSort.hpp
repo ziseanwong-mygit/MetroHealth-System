@@ -103,7 +103,21 @@ inline void quickSortArray(
 
 // ---------------------------Quick Sort Algorithm (Singly Linked List)---------------------------
 
-// Internal partition function for singly linked list; return the pointer to the node where the pivot ended up
+// Internal partition function for singly linked list.
+// Uses a Lomuto-style single-pass approach (same logic as the array version):
+//   - 'pivot' is the data in the 'end' node.
+//   - 'writePtr' tracks the boundary of the "smaller-than-pivot" region.
+//   - Every node from 'head' to 'end' (inclusive) is visited once:
+//       If its data comes before the pivot, swap its data with writePtr's data
+//       and advance writePtr.
+//   - After the scan, swap pivot data into writePtr — that is the pivot's
+//     final sorted position.
+// Returns a pointer to the node now holding the pivot.
+//
+// FIX: The old two-phase counting approach only rearranged the left partition
+// in one pass and left the right side (pivotLandingNode->next .. end) completely
+// unpartitioned, causing recursive calls to receive dirty sub-ranges and produce
+// incorrect results. This single-pass version correctly partitions the full range.
 inline Node* partitionLinkedList(
     Node* head,
     Node* end,
@@ -112,49 +126,37 @@ inline Node* partitionLinkedList(
     long long& comparisons,
     long long& swaps
 ) {
-    Patient pivot = end->data; // Pivot is the last node's patient data
+    Patient pivot = end->data; // Pivot is always the data in the last node of the range
 
-    // First pass: count how many elements come before the pivot
-    Node* scan = head;
-    int smallerCount = 0;
-    while (scan != end) {
+    Node* writePtr = head;     // writePtr points to where the next "smaller" element goes
+    Node* scan = head;         // scan walks every node from head to end (inclusive)
+
+    // Visit every node from head up to and including end
+    while (scan != nullptr) {
         comparisons++;
         if (comesBefore(scan->data, pivot, criterion, order)) {
-            smallerCount++;
-        }
-        scan = scan->next;
-    }
-
-    // Find the node at position 'smallerCount' — this is where the pivot will land
-    Node* pivotLandingNode = head;
-    for (int k = 0; k < smallerCount; k++) {
-        pivotLandingNode = pivotLandingNode->next;
-    }
-
-    // Swap pivot data into its landing position
-    Patient temp = pivotLandingNode->data;
-    pivotLandingNode->data = end->data;
-    end->data = temp;
-    swaps++;
-
-    // Left partition pass: move all elements smaller than the pivot to the left
-    Node* writePtr = head;
-    scan = head;
-    while (scan != pivotLandingNode) {
-        comparisons++;
-        if (comesBefore(scan->data, pivotLandingNode->data, criterion, order)) {
+            // This element belongs on the left side of the pivot — swap it into place
             if (writePtr != scan) {
                 Patient t = writePtr->data;
                 writePtr->data = scan->data;
                 scan->data = t;
                 swaps++;
             }
-            writePtr = writePtr->next;
+            writePtr = writePtr->next; // Advance the boundary
         }
+        if (scan == end) break; // Processed the end node; stop
         scan = scan->next;
     }
 
-    return pivotLandingNode;
+    // Place the pivot at the writePtr position (its correct sorted position)
+    if (writePtr != end) {
+        Patient t = writePtr->data;
+        writePtr->data = end->data;
+        end->data = t;
+        swaps++;
+    }
+
+    return writePtr; // writePtr now holds the pivot in its final sorted position
 }
 
 // The main process to sort singly linked list using quick sort
@@ -258,6 +260,7 @@ inline void runQuickSortExperiment(
 
     if (showRecords) {
         displaySortedPatients(arrCopy, facilityName + " (" + getCriterionLabel(criterion) + ")", recordLimit);
+		displaySortedPatientsLL(llCopy, facilityName + " (" + getCriterionLabel(criterion) + ")", recordLimit);
     }
 
     displaySortingComparisonTable(arrMetrics, llMetrics);

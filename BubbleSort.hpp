@@ -160,6 +160,7 @@ inline void runSortingExperiment(
 
     if (showRecords) {
         displaySortedPatients(arrCopy, facilityName + " (" + getCriterionLabel(criterion) + ")", recordLimit);
+        displaySortedPatientsLL(llCopy, facilityName + " (" + getCriterionLabel(criterion) + ")", recordLimit);
     }
 
     displaySortingComparisonTable(arrMetrics, llMetrics);
