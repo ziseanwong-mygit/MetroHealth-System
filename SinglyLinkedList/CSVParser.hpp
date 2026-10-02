@@ -1,5 +1,5 @@
-#ifndef CSV_PARSER_LL_HPP
-#define CSV_PARSER_LL_HPP
+#ifndef CSV_PARSER_HPP
+#define CSV_PARSER_HPP
 
 #include "SinglyLinkedList.hpp"
 #include <iostream>
@@ -9,7 +9,7 @@
 
 using namespace std;
 
-inline bool loadCSV_LL(const string& filename, SinglyLinkedList& list) {
+inline bool loadCSV(const string& filename, SinglyLinkedList& list) {
     ifstream file(filename);
     if (!file.is_open()) {
         cerr << "Error: Could not open file " << filename << endl;

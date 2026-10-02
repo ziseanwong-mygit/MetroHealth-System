@@ -1,5 +1,6 @@
-#ifndef SEARCHING_LL_HPP
-#define SEARCHING_LL_HPP
+
+#ifndef SEARCHING_HPP
+#define SEARCHING_HPP
 
 #include "SinglyLinkedList.hpp"
 #include "Patient.hpp"
@@ -11,7 +12,7 @@
 using namespace std;
 
 
-struct SearchResultLL {
+struct SearchResult {
     SinglyLinkedList matches;
     int comparisons;
     double executionTimeUs;
@@ -19,7 +20,7 @@ struct SearchResultLL {
     size_t pointerOverheadBytes;
     string algorithmName;
 
-    SearchResultLL() 
+    SearchResult() 
         : comparisons(0), executionTimeUs(0.0), memoryFootprintBytes(0), pointerOverheadBytes(0), algorithmName("") {}
 
     // Calculate Memory Footprint and Pointer Overhead in bytes
@@ -30,8 +31,8 @@ struct SearchResultLL {
 };
 
 // Linear Search by Patient ID (Unsorted)
-inline SearchResultLL linearSearchByIDLL(const SinglyLinkedList& list, const string& targetID){
-    SearchResultLL result;
+inline SearchResult linearSearchByID(const SinglyLinkedList& list, const string& targetID){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search (Unsorted)";
 
     //Start timer
@@ -59,8 +60,8 @@ inline SearchResultLL linearSearchByIDLL(const SinglyLinkedList& list, const str
 }
 
 // Search by Care Type (Unsorted)
-inline SearchResultLL linearSearchByCareTypeLL(const SinglyLinkedList& list, const string& targetCareType){
-    SearchResultLL result;
+inline SearchResult linearSearchByCareType(const SinglyLinkedList& list, const string& targetCareType){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search by Care Type (Unsorted)";
 
     //Start timer
@@ -86,8 +87,8 @@ inline SearchResultLL linearSearchByCareTypeLL(const SinglyLinkedList& list, con
 }
 
 //Linear Search by Age Group (Unsorted)
-inline SearchResultLL linearSearchByAgeGroupLL(const SinglyLinkedList& list, AgeGroup targetGroup){
-    SearchResultLL result;
+inline SearchResult linearSearchByAgeGroup(const SinglyLinkedList& list, AgeGroup targetGroup){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search by Age Group (Unsorted)";
 
     //Start timer
@@ -113,8 +114,8 @@ inline SearchResultLL linearSearchByAgeGroupLL(const SinglyLinkedList& list, Age
 }
 
 // Linear Search by Age Group with Early Exit (Sorted)
-inline SearchResultLL sortedLinearSearchByAgeGroupLL(const SinglyLinkedList& list, AgeGroup targetGroup){
-    SearchResultLL result;
+inline SearchResult sortedLinearSearchByAgeGroup(const SinglyLinkedList& list, AgeGroup targetGroup){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search by Age Group (Sorted)";
     
     //Start timer
@@ -142,8 +143,8 @@ inline SearchResultLL sortedLinearSearchByAgeGroupLL(const SinglyLinkedList& lis
 }
 
 // Linear Search by Visit Duration
-inline SearchResultLL linearSearchByStayThresholdLL(const SinglyLinkedList& list, int minHours){
-    SearchResultLL result;
+inline SearchResult linearSearchByStayThreshold(const SinglyLinkedList& list, int minHours){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search by Stay Threshold (Unsorted)";
 
     //Start timer
@@ -169,8 +170,8 @@ inline SearchResultLL linearSearchByStayThresholdLL(const SinglyLinkedList& list
 }
 
 // Linear Search by Visit Duration Threshold (Sorted)
-inline SearchResultLL sortedLinearSearchByStayThresholdLL(const SinglyLinkedList& list, int minHours){
-    SearchResultLL result;
+inline SearchResult sortedLinearSearchByStayThreshold(const SinglyLinkedList& list, int minHours){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search by Stay Threshold (Sorted)";
 
     //Start timer
@@ -203,8 +204,8 @@ inline SearchResultLL sortedLinearSearchByStayThresholdLL(const SinglyLinkedList
 }
 
 // Linear Search by Patient ID with Early Exit (Sorted)
-inline SearchResultLL sortedLinearSearchByIDLL(const SinglyLinkedList& list, const string& targetID){
-    SearchResultLL result;
+inline SearchResult sortedLinearSearchByID(const SinglyLinkedList& list, const string& targetID){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search by Patient ID (Sorted)";
 
     //Start time
@@ -236,8 +237,8 @@ inline SearchResultLL sortedLinearSearchByIDLL(const SinglyLinkedList& list, con
 }
 
 // Linear Search by Total Cost Range (Unsorted)
-inline SearchResultLL linearSearchByTotalCostRangeLL(const SinglyLinkedList& list, double minCost, double maxCost){
-    SearchResultLL result;
+inline SearchResult linearSearchByTotalCostRange(const SinglyLinkedList& list, double minCost, double maxCost){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search by Cost Range (Unsorted)";
 
     //Start timer
@@ -263,8 +264,8 @@ inline SearchResultLL linearSearchByTotalCostRangeLL(const SinglyLinkedList& lis
 }
 
 // Linear Search by Total Cost Range with Early Exit (Sorted)
-inline SearchResultLL sortedLinearSearchByTotalCostRangeLL(const SinglyLinkedList& list, double minCost, double maxCost){
-    SearchResultLL result;
+inline SearchResult sortedLinearSearchByTotalCostRange(const SinglyLinkedList& list, double minCost, double maxCost){
+    SearchResult result;
     result.algorithmName = "Linked List Linear Search by Cost Range (Sorted)";
 
     //Start timer
@@ -292,7 +293,7 @@ inline SearchResultLL sortedLinearSearchByTotalCostRangeLL(const SinglyLinkedLis
 }
 
 //Helper function to display LL search result 
-inline void printSearchResultsLL(const SearchResultLL& result, const string& queryDescription, int displayLimit = 15){
+inline void printSearchResults(const SearchResult& result, const string& queryDescription, int displayLimit = 15){
     cout << "\n==================================================================================================\n";
     cout << "                                PATIENT SEARCH RESULTS (LINKED LIST)                              \n";
     cout << "==================================================================================================\n";
