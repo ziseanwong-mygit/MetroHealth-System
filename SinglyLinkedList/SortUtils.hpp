@@ -3,11 +3,13 @@
 
 #include "Patient.hpp"
 #include "SinglyLinkedList.hpp"
+
 #include <chrono>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string>
+
 using namespace std;
 
 enum SortCriterion {

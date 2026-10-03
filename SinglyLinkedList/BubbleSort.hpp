@@ -26,7 +26,9 @@ inline void bubbleSortLinkedList(
     metrics.spaceComplexity = "O(1) - In-place Data Swap";
     metrics.accessComplexity = "O(N) Sequential Pointer Traversal";
 
-    if (n <= 1 || list.getHead() == nullptr) return;
+    if (n <= 1 || list.getHead() == nullptr) {
+        return;
+    }
 
     auto startTime = chrono::high_resolution_clock::now();
     Node* endMarker = nullptr;
@@ -66,7 +68,9 @@ inline void runBubbleSortExperiment(
     SinglyLinkedList copy = sourceList;
     SortPerformanceMetrics metrics;
     bubbleSortLinkedList(copy, criterion, order, facilityName, metrics);
-    if (showRecords) displaySortedPatients(copy, facilityName + " (" + getCriterionLabel(criterion) + ")", recordLimit);
+    if (showRecords) {
+        displaySortedPatients(copy, facilityName + " (" + getCriterionLabel(criterion) + ")", recordLimit);
+    }
     displaySortingPerformance(metrics);
 }
 

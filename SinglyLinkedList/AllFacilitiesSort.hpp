@@ -1,5 +1,5 @@
-#ifndef ALL_FACILITIES_SORT_LL_HPP
-#define ALL_FACILITIES_SORT_LL_HPP
+#ifndef ALL_FACILITIES_SORT_HPP
+#define ALL_FACILITIES_SORT_HPP
 
 #include "SortUtils.hpp"
 #include "BubbleSort.hpp"
@@ -65,32 +65,37 @@ inline void displayGrandSortingComparisonTable(
     cout << " Criterion : " << left << setw(30) << bubble.criterionName
          << " | Order: " << left << setw(16) << bubble.orderName
          << " | Facilities: Facility A + B + C\n";
-    cout << "------------------------------------------------------------------------------------------------------------------------------\n";
+    cout << "--------------------------------------------------------------------------------------------------------------\n";;
     cout << left << setw(32) << "Algorithm"
          << right << setw(12) << "Records"
          << setw(16) << "Comparisons"
-         << setw(14) << "Moves"
-         << setw(16) << "Time (us)"
-         << setw(18) << "Memory (B)"
-         << setw(18) << "Pointer O/H" << "\n";
-    cout << "------------------------------------------------------------------------------------------------------------------------------\n";
+         << setw(12) << "Moves"
+         << setw(12) << "Time (us)"
+         << setw(12) << "Memory (B)"
+         << setw(12) << "Pointer O/H" << "\n";
+    cout << "--------------------------------------------------------------------------------------------------------------\n";
 
     const SortPerformanceMetrics metrics[3] = {bubble, quick, merge};
     for (int i = 0; i < 3; i++) {
         cout << left << setw(32) << metrics[i].algorithmName
              << right << setw(12) << metrics[i].recordCount
              << setw(16) << metrics[i].comparisons
-             << setw(14) << metrics[i].swaps
-             << fixed << setprecision(2) << setw(16) << metrics[i].exeTimeMicroseconds
-             << setw(18) << metrics[i].memoryFootprintBytes
-             << setw(18) << metrics[i].pointerOverheadBytes << "\n";
+             << setw(12) << metrics[i].swaps
+             << fixed << setprecision(2) << setw(12) << metrics[i].exeTimeMicroseconds
+             << setw(12) << metrics[i].memoryFootprintBytes
+             << setw(12) << metrics[i].pointerOverheadBytes << "\n";
     }
     cout << "==============================================================================================================================\n";
 }
 
 inline void runBubbleSortMetricsOnly(
-    const SinglyLinkedList& sourceLL, const string& facilityName, SortCriterion criterion, SortOrder order,
-    SortPerformanceMetrics& outLLMetrics, bool showRecords = false, int recordLimit = 15
+    const SinglyLinkedList& sourceLL,
+    const string& facilityName,
+    SortCriterion criterion,
+    SortOrder order,
+    SortPerformanceMetrics& outLLMetrics,
+    bool showRecords = false,
+    int recordLimit = 15
 ) {
     SinglyLinkedList llCopy = sourceLL;
     bubbleSortLinkedList(llCopy, criterion, order, facilityName, outLLMetrics);
@@ -102,8 +107,13 @@ inline void runBubbleSortMetricsOnly(
 }
 
 inline void runQuickSortMetricsOnly(
-    const SinglyLinkedList& sourceLL, const string& facilityName, SortCriterion criterion, SortOrder order,
-    SortPerformanceMetrics& outLLMetrics, bool showRecords = false, int recordLimit = 15
+    const SinglyLinkedList& sourceLL,
+    const string& facilityName,
+    SortCriterion criterion,
+    SortOrder order,
+    SortPerformanceMetrics& outLLMetrics,
+    bool showRecords = false,
+    int recordLimit = 15
 ) {
     SinglyLinkedList llCopy = sourceLL;
     quickSortLinkedList(llCopy, criterion, order, facilityName, outLLMetrics);
@@ -115,8 +125,13 @@ inline void runQuickSortMetricsOnly(
 }
 
 inline void runMergeSortMetricsOnly(
-    const SinglyLinkedList& sourceLL, const string& facilityName, SortCriterion criterion, SortOrder order,
-    SortPerformanceMetrics& outLLMetrics, bool showRecords = false, int recordLimit = 15
+    const SinglyLinkedList& sourceLL,
+    const string& facilityName,
+    SortCriterion criterion,
+    SortOrder order,
+    SortPerformanceMetrics& outLLMetrics,
+    bool showRecords = false,
+    int recordLimit = 15
 ) {
     SinglyLinkedList llCopy = sourceLL;
     mergeSortLinkedList(llCopy, criterion, order, facilityName, outLLMetrics);
@@ -128,8 +143,12 @@ inline void runMergeSortMetricsOnly(
 }
 
 inline void runBubbleSortAllFacilities(
-    const SinglyLinkedList& facA_LL, const SinglyLinkedList& facB_LL, const SinglyLinkedList& facC_LL,
-    SortCriterion criterion, SortOrder order = ASCENDING, int recordLimit = 15
+    const SinglyLinkedList& facA_LL,
+    const SinglyLinkedList& facB_LL,
+    const SinglyLinkedList& facC_LL,
+    SortCriterion criterion,
+    SortOrder order = ASCENDING,
+    int recordLimit = 15
 ) {
     SortPerformanceMetrics totalLL;
 
@@ -152,8 +171,12 @@ inline void runBubbleSortAllFacilities(
 }
 
 inline void runQuickSortAllFacilities(
-    const SinglyLinkedList& facA_LL, const SinglyLinkedList& facB_LL, const SinglyLinkedList& facC_LL,
-    SortCriterion criterion, SortOrder order = ASCENDING, int recordLimit = 15
+    const SinglyLinkedList& facA_LL,
+    const SinglyLinkedList& facB_LL,
+    const SinglyLinkedList& facC_LL,
+    SortCriterion criterion, 
+    SortOrder order = ASCENDING,
+    int recordLimit = 15
 ) {
     SortPerformanceMetrics totalLL;
 
@@ -176,8 +199,12 @@ inline void runQuickSortAllFacilities(
 }
 
 inline void runMergeSortAllFacilities(
-    const SinglyLinkedList& facA_LL, const SinglyLinkedList& facB_LL, const SinglyLinkedList& facC_LL,
-    SortCriterion criterion, SortOrder order = ASCENDING, int recordLimit = 15
+    const SinglyLinkedList& facA_LL,
+    const SinglyLinkedList& facB_LL,
+    const SinglyLinkedList& facC_LL,
+    SortCriterion criterion,
+    SortOrder order = ASCENDING,
+    int recordLimit = 15
 ) {
     SortPerformanceMetrics totalLL;
 
