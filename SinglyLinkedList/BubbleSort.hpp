@@ -55,7 +55,7 @@ inline void bubbleSortLinkedList(
     metrics.exeTimeMilliseconds = metrics.exeTimeMicroseconds / 1000.0;
 }
 
-inline void runSortingExperiment(
+inline void runBubbleSortExperiment(
     const SinglyLinkedList& sourceList,
     const string& facilityName,
     SortCriterion criterion,

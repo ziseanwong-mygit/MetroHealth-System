@@ -55,7 +55,7 @@ inline void quickSortLinkedListHelper(
         while (previous != nullptr && previous->next != pivot) previous = previous->next;
         if (previous != nullptr) quickSortLinkedListHelper(head, previous, criterion, order, comparisons, swaps);
     }
-    if (pivot != nullptr && pivot->next != nullptr) {
+    if (pivot != nullptr && pivot != end) {
         quickSortLinkedListHelper(pivot->next, end, criterion, order, comparisons, swaps);
     }
 }

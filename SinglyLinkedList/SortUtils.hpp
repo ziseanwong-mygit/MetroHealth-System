@@ -91,9 +91,9 @@ inline bool comesBefore(const Patient& first, const Patient& second, SortCriteri
 }
 
 inline void displaySortedPatients(const SinglyLinkedList& list, const string& title, int limit = 15) {
-    cout << "\n==========================================================================================\n";
-    cout << "       SORTED PATIENT LIST (SINGLY LINKED LIST - First " << limit << " records): " << title << "\n";
-    cout << "==========================================================================================\n";
+    cout << "\n==============================================================================================================\n";
+    cout << "            SORTED PATIENT LIST (SINGLY LINKED LIST - First " << limit << " records): " << title << "\n";
+    cout << "==============================================================================================================\n";
     cout << left << setw(12) << "Patient ID"
          << right << setw(6) << "Age"
          << left << setw(20) << "  Care Type"
@@ -101,7 +101,7 @@ inline void displaySortedPatients(const SinglyLinkedList& list, const string& ti
          << setw(14) << "Rate(MYR)"
          << setw(10) << "Visits"
          << setw(16) << "Total Cost(MYR)" << "\n";
-    cout << "------------------------------------------------------------------------------------------\n";
+    cout << "--------------------------------------------------------------------------------------------------------------\n";
 
     int count = 0;
     for (Node* current = list.getHead(); current != nullptr && count < limit; current = current->next) {
@@ -115,14 +115,14 @@ inline void displaySortedPatients(const SinglyLinkedList& list, const string& ti
              << setw(16) << patient.totalCost << "\n";
         count++;
     }
-    cout << "------------------------------------------------------------------------------------------\n";
+    cout << "--------------------------------------------------------------------------------------------------------------\n";
     cout << "Total records: " << list.getSize() << "\n";
 }
 
 inline void displaySortingPerformance(const SortPerformanceMetrics& metrics) {
-    cout << "\n================================================================================================================\n";
-    cout << "                                  SORTING PERFORMANCE SUMMARY\n";
-    cout << "================================================================================================================\n";
+    cout << "\n==============================================================================================================\n";
+    cout << "                                        SORTING PERFORMANCE SUMMARY\n";
+    cout << "==============================================================================================================\n";
     cout << left << setw(28) << "Algorithm" << ": " << metrics.algorithmName << "\n";
     cout << left << setw(28) << "Dataset" << ": " << metrics.datasetName << "\n";
     cout << left << setw(28) << "Sort Criterion" << ": " << metrics.criterionName << "\n";
@@ -139,7 +139,7 @@ inline void displaySortingPerformance(const SortPerformanceMetrics& metrics) {
     cout << left << setw(28) << "Worst Time Complexity" << ": " << metrics.timeComplexityWorst << "\n";
     cout << left << setw(28) << "Space Complexity" << ": " << metrics.spaceComplexity << "\n";
     cout << left << setw(28) << "Access Pattern" << ": " << metrics.accessComplexity << "\n";
-    cout << "================================================================================================================\n";
+    cout << "==============================================================================================================\n";
 }
 
 inline void displaySortingComparisonTable(
@@ -147,29 +147,33 @@ inline void displaySortingComparisonTable(
     const SortPerformanceMetrics& quick,
     const SortPerformanceMetrics& merge
 ) {
-    cout << "\n==============================================================================================================================\n";
-    cout << "                              LINKED LIST SORTING ALGORITHM COMPARISON\n";
-    cout << "==============================================================================================================================\n";
+    cout << "\n==============================================================================================================\n";
+    cout << "                                  LINKED LIST SORTING ALGORITHM COMPARISON\n";
+    cout << "==============================================================================================================\n";
+    cout << " Dataset   : " << left << setw(28) << bubble.datasetName
+         << " | Criterion: " << left << setw(28) << bubble.criterionName
+         << " | Order: " << bubble.orderName << "\n";
+    cout << "--------------------------------------------------------------------------------------------------------------\n";
     cout << left << setw(32) << "Algorithm"
          << right << setw(12) << "Records"
          << setw(16) << "Comparisons"
-         << setw(14) << "Moves"
-         << setw(16) << "Time (us)"
-         << setw(18) << "Memory (B)"
-         << setw(18) << "Pointer O/H" << "\n";
-    cout << "------------------------------------------------------------------------------------------------------------------------------\n";
+         << setw(12) << "Moves"
+         << setw(12) << "Time (us)"
+         << setw(12) << "Memory (B)"
+         << setw(12) << "Pointer O/H" << "\n";
+    cout << "--------------------------------------------------------------------------------------------------------------\n";
 
     const SortPerformanceMetrics metrics[3] = {bubble, quick, merge};
     for (int i = 0; i < 3; i++) {
         cout << left << setw(32) << metrics[i].algorithmName
              << right << setw(12) << metrics[i].recordCount
              << setw(16) << metrics[i].comparisons
-             << setw(14) << metrics[i].swaps
-             << fixed << setprecision(2) << setw(16) << metrics[i].exeTimeMicroseconds
-             << setw(18) << metrics[i].memoryFootprintBytes
-             << setw(18) << metrics[i].pointerOverheadBytes << "\n";
+             << setw(12) << metrics[i].swaps
+             << fixed << setprecision(2) << setw(12) << metrics[i].exeTimeMicroseconds
+             << setw(12) << metrics[i].memoryFootprintBytes
+             << setw(12) << metrics[i].pointerOverheadBytes << "\n";
     }
-    cout << "==============================================================================================================================\n";
+    cout << "==============================================================================================================\n";
 }
 
 #endif
