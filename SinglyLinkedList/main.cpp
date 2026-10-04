@@ -7,6 +7,8 @@
 #include "QuickSort.hpp"
 #include "MergeSort.hpp"
 #include "AllFacilitiesSort.hpp"
+#include "Searching.hpp"
+#include "SearchUtils.hpp"
 
 #include <iomanip>
 #include <iostream>
@@ -594,10 +596,199 @@ int main() {
         // OPTION 5: Searching Experiments
         // ====================================================
 
+        else if (mainChoice == 5) {
+            cout << "\n============================================================\n";
+            cout << "                 DATASET SEARCHING EXPERIMENTS              \n";
+            cout << "============================================================\n";
 
+            int datasetChoice = askDatasetChoice();
+            const SinglyLinkedList* selectedLL = selectDataset(datasetChoice, facilityA, facilityB, facilityC);
 
+            if (selectedLL == nullptr) {
+                cout << "Invalid dataset selection.\n";
+                continue;
+            }
 
+            string facName = getDatasetName(datasetChoice);
 
+            cout << "\nSelect a search criterion:\n";
+            cout << " [1] Search by Patient ID (Unsorted Linear vs. Sorted Early-Exit)\n";
+            cout << " [2] Search by Care Type (Linear Search)\n";
+            cout << " [3] Search by Age Group (Unsorted Linear vs. Sorted Early-Exit)\n";
+            cout << " [4] Search by Visit Duration Threshold (Unsorted Linear vs. Sorted Early-Exit)\n";
+            cout << " [5] Search by Total Cost Range (Unsorted Linear vs. Sorted Early-Exit)\n";
+            cout << "Enter choice (1-5): ";
+            int searchOption = 0;
+            cin >> searchOption;
+
+            if (searchOption == 1) {
+                cout << "\n------------------------------------------------------------\n";
+                cout << "                SEARCH BY PATIENT ID                        \n";
+                cout << "------------------------------------------------------------\n";
+                cout << "Enter Patient ID (e.g., PT1001 to PT1200): ";
+                string pid;
+                cin >> pid;
+
+                // Normalize input to uppercase (e.g., pt1010 -> PT1010)
+                for (char& c : pid) {
+                    c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
+                }
+
+                SearchResult unsortedRes = linearSearchByID(*selectedLL, pid);
+                SearchResult sortedRes = sortedLinearSearchByID(*selectedLL, pid);
+
+                printSearchResults(sortedRes, "Patient ID == " + pid);
+                printSearchComparison(unsortedRes, sortedRes);
+
+            } else if (searchOption == 2) {
+                cout << "\n------------------------------------------------------------\n";
+                cout << "                SEARCH BY CARE TYPE                         \n";
+                cout << "------------------------------------------------------------\n";
+                cout << "Select Care Type:\n";
+                cout << " [1] Emergency\n";
+                cout << " [2] Inpatient\n";
+                cout << " [3] Outpatient\n";
+                cout << " [4] Routine Checkup\n";
+                cout << " [5] Vaccination\n";
+                cout << " [6] Rehabilitation\n";
+                cout << "Enter choice (1-6): ";
+                int ctChoice = 0;
+                cin >> ctChoice;
+
+                string ct;
+                if (ctChoice == 1) {
+                    ct = "Emergency";
+                } else if (ctChoice == 2) {
+                    ct = "Inpatient";
+                } else if (ctChoice == 3) {
+                    ct = "Outpatient";
+                } else if (ctChoice == 4) {
+                    ct = "Routine Checkup";
+                } else if (ctChoice == 5) {
+                    ct = "Vaccination";
+                } else if (ctChoice == 6) {
+                    ct = "Rehabilitation";
+                } else {
+                    cout << "\nInvalid Care Type selection.\n";
+                    continue;
+                }
+
+                SearchResult res = linearSearchByCareType(*selectedLL, ct);
+                printSearchResults(res, "Care Type == " + ct);
+                printSearchPerformanceSingle(res);
+
+            } else if (searchOption == 3) {
+                cout << "\n------------------------------------------------------------\n";
+                cout << "                SEARCH BY AGE GROUP                         \n";
+                cout << "------------------------------------------------------------\n";
+                cout << "Select Age Group:\n";
+                cout << " [1] Pediatrics     (0 - 12 years)\n";
+                cout << " [2] Young Adult    (13 - 25 years)\n";
+                cout << " [3] Early Career   (26 - 40 years)\n";
+                cout << " [4] Late Career    (41 - 60 years)\n";
+                cout << " [5] Senior         (61+ years)\n";
+                cout << "Enter choice (1-5): ";
+                int gChoice = 0;
+                cin >> gChoice;
+
+                if (gChoice >= 1 && gChoice <= AGE_GROUP_COUNT) {
+                    AgeGroup targetGroup = static_cast<AgeGroup>(gChoice - 1);
+
+                    // 1. Unsorted search
+                    SearchResult unsortedRes = linearSearchByAgeGroup(*selectedLL, targetGroup);
+                    printSearchResults(unsortedRes, "Age Group == " + ageGroupLabel(targetGroup));
+
+                    // 2. Sort copy by Age ascending
+                    SinglyLinkedList sortedLL = *selectedLL;
+                    SortPerformanceMetrics metrics;
+                    quickSortLinkedList(sortedLL, SORT_BY_AGE, ASCENDING, facName, metrics);
+
+                    // 3. Sorted Early-Exit Search
+                    SearchResult sortedRes = sortedLinearSearchByAgeGroup(sortedLL, targetGroup);
+
+                    // 4. Comparison Table
+                    printSearchComparison(unsortedRes, sortedRes);
+                } else {
+                    cout << "\nInvalid Age Group selection.\n";
+                }
+
+            } else if (searchOption == 4) {
+                cout << "\n------------------------------------------------------------\n";
+                cout << "           SEARCH BY VISIT DURATION THRESHOLD               \n";
+                cout << "------------------------------------------------------------\n";
+                cout << "Enter Minimum Stay Duration in Hours (e.g. 1 to 150): ";
+                int minHrs = 0;
+                if (!(cin >> minHrs) || minHrs < 0) {
+                    cin.clear();
+                    string discard;
+                    getline(cin, discard);
+                    cout << "\nInvalid duration input.\n";
+                    continue;
+                }
+
+                // 1. Unsorted search
+                SearchResult unsortedRes = linearSearchByStayThreshold(*selectedLL, minHrs);
+                printSearchResults(unsortedRes, "Stay Duration > " + to_string(minHrs) + " hours");
+
+                // 2. Sort copy by Visit Duration ascending
+                SinglyLinkedList sortedLL = *selectedLL;
+                SortPerformanceMetrics metrics;
+                quickSortLinkedList(sortedLL, SORT_BY_VISIT_DURATION, ASCENDING, facName, metrics);
+
+                // 3. Sorted Search
+                SearchResult sortedRes = sortedLinearSearchByStayThreshold(sortedLL, minHrs);
+
+                // 4. Comparison Table
+                printSearchComparison(unsortedRes, sortedRes);
+
+            } else if (searchOption == 5) {
+                cout << "\n------------------------------------------------------------\n";
+                cout << "               SEARCH BY TOTAL COST RANGE                   \n";
+                cout << "------------------------------------------------------------\n";
+                cout << "Enter Minimum Total Cost in MYR (e.g. 0, 500, 2000): ";
+                double minCost = 0.0;
+                if (!(cin >> minCost) || minCost < 0) {
+                    cin.clear();
+                    string discard;
+                    getline(cin, discard);
+                    cout << "\nInvalid minimum cost input.\n";
+                    continue;
+                }
+
+                cout << "Enter Maximum Total Cost in MYR (e.g. 1500, 5000, 30000): ";
+                double maxCost = 0.0;
+                if (!(cin >> maxCost) || maxCost < 0) {
+                    cin.clear();
+                    string discard;
+                    getline(cin, discard);
+                    cout << "\nInvalid maximum cost input.\n";
+                    continue;
+                }
+
+                if (minCost > maxCost) {
+                    cout << "\nInvalid range: Minimum cost cannot exceed Maximum cost.\n";
+                    continue;
+                }
+
+                // 1. Unsorted search
+                SearchResult unsortedRes = linearSearchByTotalCostRange(*selectedLL, minCost, maxCost);
+                printSearchResults(unsortedRes, "Total Cost between MYR " + to_string((int)minCost) + " and MYR " + to_string((int)maxCost));
+
+                // 2. Sort copy by Total Cost ascending
+                SinglyLinkedList sortedLL = *selectedLL;
+                SortPerformanceMetrics metrics;
+                quickSortLinkedList(sortedLL, SORT_BY_TOTAL_COST, ASCENDING, facName, metrics);
+
+                // 3. Sorted Early-Exit Search
+                SearchResult sortedRes = sortedLinearSearchByTotalCostRange(sortedLL, minCost, maxCost);
+
+                // 4. Comparison Table
+                printSearchComparison(unsortedRes, sortedRes);
+
+            } else {
+                cout << "\nInvalid search option.\n";
+            }
+        }
 
 
 
