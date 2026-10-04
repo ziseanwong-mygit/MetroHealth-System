@@ -128,23 +128,23 @@ inline void printDemographicReport(
         grandTotalCost += groups[i].totalCost;
     }
 
-    cout << "\n====================================================================================================================\n";
-    cout << "                 PATIENT DEMOGRAPHIC & BILLING CATEGORIZATION: " << facilityName << "\n";
-    cout << "====================================================================================================================\n";
+    cout << "\n==============================================================================================================================\n";
+    cout << "                      PATIENT DEMOGRAPHIC & BILLING CATEGORIZATION: " << facilityName << "\n";
+    cout << "==============================================================================================================================\n";
 
     cout << left
          << setw(45) << "Age Group"
          << right
          << setw(10) << "Patients"
          << setw(10) << "% Total"
-         << left
+         << right
          << setw(24) << "  Preferred Care Type"
          << right
          << setw(18) << "Total Cost (MYR)"
          << setw(18) << "Avg Cost (MYR)"
          << "\n";
 
-    cout << "--------------------------------------------------------------------------------------------------------------------\n";
+    cout << "------------------------------------------------------------------------------------------------------------------------------\n";
 
     for (int i = 0; i < AGE_GROUP_COUNT; i++) {
         int count = groups[i].count;
@@ -160,7 +160,7 @@ inline void printDemographicReport(
              << fixed << setprecision(1)
              << setw(9) << percentage << "%"
              << "  "
-             << left
+             << right
              << setw(22) << groups[i].getTopCareType()
              << right
              << fixed << setprecision(2)
@@ -169,7 +169,7 @@ inline void printDemographicReport(
              << "\n";
     }
 
-    cout << "--------------------------------------------------------------------------------------------------------------------\n";
+    cout << "------------------------------------------------------------------------------------------------------------------------------\n";
 
     double overallAverage =
         totalPatients > 0 ? grandTotalCost / totalPatients : 0.0;
@@ -187,7 +187,7 @@ inline void printDemographicReport(
          << setw(18) << overallAverage
          << "\n";
 
-    cout << "====================================================================================================================\n";
+    cout << "==============================================================================================================================\n";
 }
 
 inline void printCareTypeSummary(
@@ -268,14 +268,25 @@ inline void printTotalBillingComparison(
     const SinglyLinkedList& facilityB,
     const SinglyLinkedList& facilityC
 ) {
+    double totalA = calculateTotalBilling(facilityA);
+    double totalB = calculateTotalBilling(facilityB);
+    double totalC = calculateTotalBilling(facilityC);
+
+    int totalPatients =
+        facilityA.getSize() +
+        facilityB.getSize() +
+        facilityC.getSize();
+
+    double grandTotalBilling =
+        totalA + totalB + totalC;
     cout << "\n==========================================================================================\n";
-    cout << "                         TOTAL MEDICAL BILLING BY DATASET\n";
+    cout << "                           TOTAL MEDICAL BILLING BY DATASET\n";
     cout << "==========================================================================================\n";
 
     cout << left
          << setw(35) << "Dataset"
          << right
-         << setw(15) << "Patients"
+         << setw(23) << "Patients"
          << setw(25) << "Total Billing (MYR)"
          << "\n";
 
@@ -284,24 +295,34 @@ inline void printTotalBillingComparison(
     cout << left
          << setw(35) << "Facility A - General Hospital"
          << right
-         << setw(15) << facilityA.getSize()
+         << setw(23) << facilityA.getSize()
          << fixed << setprecision(2)
-         << setw(25) << calculateTotalBilling(facilityA)
+         << setw(25) << totalA
          << "\n";
 
     cout << left
          << setw(35) << "Facility B - University Medical Center"
          << right
-         << setw(15) << facilityB.getSize()
-         << setw(25) << calculateTotalBilling(facilityB)
+         << setw(20) << facilityB.getSize()
+         << setw(25) << totalB
          << "\n";
 
     cout << left
          << setw(35) << "Facility C - Community Clinic"
          << right
-         << setw(15) << facilityC.getSize()
-         << setw(25) << calculateTotalBilling(facilityC)
+         << setw(23) << facilityC.getSize()
+         << setw(25) << totalC
          << "\n";
+
+    cout << "------------------------------------------------------------------------------------------\n";
+
+    cout << left
+        << setw(35) << "TOTAL / ALL FACILITIES"
+        << right
+        << setw(15) << totalPatients
+        << fixed << setprecision(2)
+        << setw(25) << grandTotalBilling
+        << "\n";
 
     cout << "==========================================================================================\n";
 }
@@ -319,9 +340,9 @@ inline void printDatasetComparison(
         "Facility A", "Facility B", "Facility C"
     };
 
-    cout << "\n============================================================================================================\n";
+    cout << "\n================================================================================================================\n";
     cout << "                         DATASET EXPENDITURE & VISIT DURATION COMPARISON\n";
-    cout << "============================================================================================================\n";
+    cout << "================================================================================================================\n";
 
     cout << left
          << setw(20) << "Dataset"
@@ -333,7 +354,7 @@ inline void printDatasetComparison(
          << setw(18) << "Avg Stay"
          << "\n";
 
-    cout << "------------------------------------------------------------------------------------------------------------\n";
+    cout << "----------------------------------------------------------------------------------------------------------------\n";
 
     for (int i = 0; i < 3; i++) {
         int patientCount = facilities[i]->getSize();
@@ -358,7 +379,7 @@ inline void printDatasetComparison(
              << "\n";
     }
 
-    cout << "============================================================================================================\n";
+    cout << "================================================================================================================\n";
 }
 
 inline void printAgeGroupExpenditureComparison(

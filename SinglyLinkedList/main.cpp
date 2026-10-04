@@ -10,80 +10,187 @@
 #include "Searching.hpp"
 #include "SearchUtils.hpp"
 
+#include <cctype>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <string>
 
 using namespace std;
 
-// ============================================================
-// Helper Function: Display Patient Records
-// ============================================================
+int getValidatedInteger(const string& prompt) {
+    int value;
 
+    while (true) {
+        cout << prompt;
+
+        if (cin >> value) {
+            return value;
+        }
+
+        cout << "Invalid input. Please enter a number.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+int getMenuChoice(
+    const string& prompt,
+    int minimum,
+    int maximum,
+    bool allowBack = true
+) {
+    while (true) {
+        int choice = getValidatedInteger(prompt);
+
+        if (allowBack && choice == 0) {
+            return 0;
+        }
+
+        if (choice >= minimum && choice <= maximum) {
+            return choice;
+        }
+
+        if (allowBack) {
+            cout << "Invalid selection. Please enter 0 or a value from "
+                 << minimum << " to " << maximum << ".\n";
+        } else {
+            cout << "Invalid selection. Please enter a value from "
+                 << minimum << " to " << maximum << ".\n";
+        }
+    }
+}
+
+// Display Patient Records
+// Display Patient Records with Pagination
 void printPatientList(
     const SinglyLinkedList& list,
     const string& title,
-    int limit = 15
+    int pageSize = 15
 ) {
-    cout << "\n==================================================================================================\n";
-    cout << "                     PATIENT RECORDS: " << title << "\n";
-    cout << "==================================================================================================\n";
+    if (list.getSize() == 0) {
+        cout << "\nNo patient records found.\n";
+        return;
+    }
 
-    cout << left
-         << setw(12) << "Patient ID"
-         << right
-         << setw(6) << "Age"
-         << left
-         << setw(22) << "  Care Type"
-         << right
-         << setw(12) << "Stay (hrs)"
-         << setw(14) << "Rate (MYR)"
-         << setw(10) << "Visits"
-         << setw(18) << "Total Cost (MYR)"
-         << "\n";
+    int totalRecords = list.getSize();
+    int totalPages =
+        (totalRecords + pageSize - 1) / pageSize;
 
-    cout << "--------------------------------------------------------------------------------------------------\n";
+    int currentPage = 1;
 
-    Node* current = list.getHead();
-    int count = 0;
+    while (true) {
+        int startIndex =
+            (currentPage - 1) * pageSize;
 
-    while (current != nullptr && count < limit) {
-        const Patient& patient = current->data;
+        int endIndex =
+            startIndex + pageSize;
+
+        if (endIndex > totalRecords) {
+            endIndex = totalRecords;
+        }
+
+        Node* current = list.getHead();
+
+        for (int i = 0;
+             i < startIndex && current != nullptr;
+             i++) {
+            current = current->next;
+        }
+
+        cout << "\n==================================================================================================\n";
+        cout << "                     PATIENT RECORDS: " << title << "\n";
+        cout << "==================================================================================================\n";
+        cout << "Page " << currentPage
+             << " of " << totalPages
+             << " | Showing records "
+             << startIndex + 1
+             << " - " << endIndex
+             << " of " << totalRecords
+             << "\n";
+        cout << "--------------------------------------------------------------------------------------------------\n";
 
         cout << left
-             << setw(12) << patient.patientID
+             << setw(12) << "Patient ID"
              << right
-             << setw(6) << patient.age
-             << "  "
+             << setw(6) << "Age"
              << left
-             << setw(20) << patient.careType
+             << setw(22) << "  Care Type"
              << right
-             << setw(12) << patient.lengthOfStay
-             << fixed << setprecision(2)
-             << setw(14) << patient.baseCostPerHour
-             << setw(10) << patient.visitsPerYear
-             << setw(18) << patient.totalCost
+             << setw(12) << "Stay (hrs)"
+             << setw(14) << "Rate (MYR)"
+             << setw(10) << "Visits"
+             << setw(18) << "Total Cost (MYR)"
              << "\n";
 
-        current = current->next;
-        count++;
+        cout << "--------------------------------------------------------------------------------------------------\n";
+
+        int displayed = 0;
+
+        while (current != nullptr &&
+               displayed < pageSize) {
+
+            const Patient& patient =
+                current->data;
+
+            cout << left
+                 << setw(12) << patient.patientID
+                 << right
+                 << setw(6) << patient.age
+                 << "  "
+                 << left
+                 << setw(20) << patient.careType
+                 << right
+                 << setw(12) << patient.lengthOfStay
+                 << fixed << setprecision(2)
+                 << setw(14) << patient.baseCostPerHour
+                 << setw(10) << patient.visitsPerYear
+                 << setw(18) << patient.totalCost
+                 << "\n";
+
+            current = current->next;
+            displayed++;
+        }
+
+        cout << "--------------------------------------------------------------------------------------------------\n";
+        cout << " [1] Next Page\n";
+        cout << " [2] Previous Page\n";
+        cout << " [0] Back to Dataset Selection\n";
+        cout << "==================================================================================================\n";
+
+        int pageChoice =
+            getValidatedInteger("Enter your choice: ");
+
+        if (pageChoice == 0) {
+            return;
+        }
+
+        if (pageChoice == 1) {
+            if (currentPage < totalPages) {
+                currentPage++;
+            }
+            else {
+                cout << "\nYou are already on the last page.\n";
+            }
+        }
+
+        else if (pageChoice == 2) {
+            if (currentPage > 1) {
+                currentPage--;
+            }
+            else {
+                cout << "\nYou are already on the first page.\n";
+            }
+        }
+
+        else {
+            cout << "\nInvalid selection. Please select 0, 1, or 2.\n";
+        }
     }
-
-    cout << "--------------------------------------------------------------------------------------------------\n";
-    cout << "Total records loaded: " << list.getSize() << "\n";
-
-    if (list.getSize() > limit) {
-        cout << "Showing first " << limit << " records only.\n";
-    }
-
-    cout << "==================================================================================================\n";
 }
 
 
-// ============================================================
-// Helper Function: Select Dataset
-// ============================================================
-
+// Select Dataset
 const SinglyLinkedList* selectDataset(
     int datasetChoice,
     const SinglyLinkedList& facilityA,
@@ -99,15 +206,11 @@ const SinglyLinkedList* selectDataset(
     else if (datasetChoice == 3) {
         return &facilityC;
     }
-
     return nullptr;
 }
 
 
-// ============================================================
-// Helper Function: Dataset Name
-// ============================================================
-
+// Display Dataset Selection
 string getDatasetName(int datasetChoice) {
     if (datasetChoice == 1) {
         return "Facility A - General Hospital";
@@ -118,220 +221,97 @@ string getDatasetName(int datasetChoice) {
     else if (datasetChoice == 3) {
         return "Facility C - Community Clinic";
     }
-
     return "Unknown Dataset";
 }
 
 
-// ============================================================
-// Helper Function: Ask User to Select Dataset
-// ============================================================
-
+// Ask User to Select Dataset
 int askDatasetChoice() {
-    int datasetChoice;
+    while (true) {
+        cout << "\n============================================================\n";
+        cout << "                    SELECT DATASET\n";
+        cout << "============================================================\n";
+        cout << " [1] Facility A - General Hospital\n";
+        cout << " [2] Facility B - University Medical Center\n";
+        cout << " [3] Facility C - Community Clinic\n";
+        cout << " [0] Back\n";
+        cout << "============================================================\n";
 
-    cout << "\nSelect Dataset:\n";
-    cout << " [1] Facility A - General Hospital\n";
-    cout << " [2] Facility B - University Medical Center\n";
-    cout << " [3] Facility C - Community Clinic\n";
-    cout << "Enter choice: ";
+        int datasetChoice =
+            getValidatedInteger("Enter your choice: ");
 
-    cin >> datasetChoice;
+        if (datasetChoice >= 0 && datasetChoice <= 3) {
+            return datasetChoice;
+        }
 
-    return datasetChoice;
+        cout << "\nInvalid selection. Please select 0, 1, 2, or 3.";
+    }
 }
 
 
-// ============================================================
-// Main Program
-// ============================================================
-
 int main() {
-
-    // --------------------------------------------------------
-    // Task 3: Create three singly linked lists
-    // --------------------------------------------------------
-
+    // Singly linked lists creation:
     SinglyLinkedList facilityA;
     SinglyLinkedList facilityB;
     SinglyLinkedList facilityC;
 
-
-    // --------------------------------------------------------
-    // Load Dataset 1, Dataset 2, and Dataset 3
-    // --------------------------------------------------------
-
-    cout << "============================================================\n";
-    cout << "      SMART HEALTHCARE & HOSPITAL PATIENT MANAGEMENT\n";
-    cout << "          SINGLY LINKED LIST IMPLEMENTATION\n";
-    cout << "============================================================\n";
+    cout << "------------------------------------------------------------\n";
+    cout << "SINGLY LINKED LIST IMPLEMENTATION - DATA LOADING...\n";
 
     bool loadedA = loadCSV(
         "dataset1 facility_a.csv",
         facilityA
     );
-
     bool loadedB = loadCSV(
         "dataset2 facility_b.csv",
         facilityB
     );
-
     bool loadedC = loadCSV(
         "dataset3_facility_c.csv",
         facilityC
     );
 
-
-    // --------------------------------------------------------
     // Check Dataset Loading
-    // --------------------------------------------------------
-
     if (!loadedA || !loadedB || !loadedC) {
-        cout << "\nERROR: One or more datasets could not be loaded.\n";
         cout << "Please make sure these files are in the same folder:\n";
         cout << " - dataset1 facility_a.csv\n";
         cout << " - dataset2 facility_b.csv\n";
         cout << " - dataset3_facility_c.csv\n";
+        cout << "\nERROR: One or more datasets could not be loaded.\n";
         return 1;
     }
 
-    cout << "\nAll datasets loaded successfully.\n";
     cout << "Facility A records: " << facilityA.getSize() << "\n";
     cout << "Facility B records: " << facilityB.getSize() << "\n";
     cout << "Facility C records: " << facilityC.getSize() << "\n";
+    cout << "\nAll datasets loaded successfully.\n";
+    cout << "------------------------------------------------------------\n";
 
-
-    // --------------------------------------------------------
     // Main Menu
-    // --------------------------------------------------------
-
     int mainChoice = 0;
 
     while (mainChoice != 99) {
 
         cout << "\n============================================================\n";
-        cout << "      SINGLY LINKED LIST HEALTHCARE ANALYSIS SYSTEM\n";
+        cout << "      HEALTHCARE ANALYSIS SYSTEM - SINGLY LINKED LIST \n";
         cout << "============================================================\n";
         cout << " [1] Record Review\n";
         cout << " [2] Patient Demographic & Billing Categorization\n";
         cout << " [3] Healthcare Expenditure & Service Analysis\n";
         cout << " [4] Sorting Experiments\n";
         cout << " [5] Searching Experiments\n";
-        cout << " [99] Exit\n";
+        cout << " [99] Exit Program\n";
         cout << "============================================================\n";
-        cout << "Enter your choice: ";
 
-        if (!(cin >> mainChoice)) {
-            cin.clear();
-
-            string invalidInput;
-            getline(cin, invalidInput);
-
-            cout << "\nInvalid input. Please enter a number.\n";
-            continue;
-        }
-
-
-        // ====================================================
-        // OPTION 1: Record Review
-        // ====================================================
+        mainChoice = getValidatedInteger("Enter your choice: ");
 
         if (mainChoice == 1) {
-
-            int datasetChoice = askDatasetChoice();
-
-            const SinglyLinkedList* selectedList =
-                selectDataset(
-                    datasetChoice,
-                    facilityA,
-                    facilityB,
-                    facilityC
-                );
-
-            if (selectedList == nullptr) {
-                cout << "\nInvalid dataset selection.\n";
-                continue;
-            }
-
-            printPatientList(
-                *selectedList,
-                getDatasetName(datasetChoice)
-            );
-        }
-
-
-        // ====================================================
-        // OPTION 2: Demographic & Billing Categorization
-        // ====================================================
-
-        else if (mainChoice == 2) {
-
-            int datasetChoice = askDatasetChoice();
-
-            const SinglyLinkedList* selectedList =
-                selectDataset(
-                    datasetChoice,
-                    facilityA,
-                    facilityB,
-                    facilityC
-                );
-
-            if (selectedList == nullptr) {
-                cout << "\nInvalid dataset selection.\n";
-                continue;
-            }
-
-            printDemographicReport(
-                *selectedList,
-                getDatasetName(datasetChoice)
-            );
-        }
-
-
-        // ====================================================
-        // OPTION 3: Healthcare Expenditure & Service Analysis
-        // ====================================================
-
-        else if (mainChoice == 3) {
-
-            int analysisChoice = 0;
-
-            cout << "\n============================================================\n";
-            cout << "      HEALTHCARE EXPENDITURE & SERVICE ANALYSIS\n";
-            cout << "============================================================\n";
-            cout << " [1] Total Medical Billing by Dataset\n";
-            cout << " [2] Medical Cost Grouped by Care Type\n";
-            cout << " [3] Dataset Expenditure & Visit Duration Comparison\n";
-            cout << " [4] Age Group Expenditure Comparison\n";
-            cout << " [5] Age Group Visit Duration Comparison\n";
-            cout << " [6] Full Analysis Report\n";
-            cout << "============================================================\n";
-            cout << "Enter your choice: ";
-
-            cin >> analysisChoice;
-
-
-            // ------------------------------------------------
-            // 3.1 Total Medical Billing by Dataset
-            // ------------------------------------------------
-
-            if (analysisChoice == 1) {
-
-                printTotalBillingComparison(
-                    facilityA,
-                    facilityB,
-                    facilityC
-                );
-            }
-
-
-            // ------------------------------------------------
-            // 3.2 Medical Cost Grouped by Care Type
-            // ------------------------------------------------
-
-            else if (analysisChoice == 2) {
-
+            while (true) {
                 int datasetChoice = askDatasetChoice();
+
+                if (datasetChoice == 0) {
+                    break;
+                }
 
                 const SinglyLinkedList* selectedList =
                     selectDataset(
@@ -341,101 +321,153 @@ int main() {
                         facilityC
                     );
 
-                if (selectedList == nullptr) {
-                    cout << "\nInvalid dataset selection.\n";
-                    continue;
-                }
-
-                printCareTypeSummary(
+                printPatientList(
                     *selectedList,
                     getDatasetName(datasetChoice)
                 );
             }
+        }
 
 
-            // ------------------------------------------------
-            // 3.3 Dataset Comparison
-            // ------------------------------------------------
+        // ====================================================
+        // OPTION 2: Demographic & Billing Categorization
+        // ====================================================
 
-            else if (analysisChoice == 3) {
+        else if (mainChoice == 2) {
+            while (true) {
+                int datasetChoice = askDatasetChoice();
 
-                printDatasetComparison(
-                    facilityA,
-                    facilityB,
-                    facilityC
+                if (datasetChoice == 0) {
+                    break;
+                }
+
+                const SinglyLinkedList* selectedList =
+                    selectDataset(
+                        datasetChoice,
+                        facilityA,
+                        facilityB,
+                        facilityC
+                    );
+
+                printDemographicReport(
+                    *selectedList,
+                    getDatasetName(datasetChoice)
                 );
+
+                if (datasetChoice == 0) {
+                    break;
+                }
+            }
+        }
+
+
+        // ====================================================
+        // OPTION 3: Healthcare Expenditure & Service Analysis
+        // ====================================================
+        else if (mainChoice == 3) {
+            while (true) {
+
+            cout << "\n================================================================\n";
+            cout << "      HEALTHCARE EXPENDITURE & SERVICE ANALYSIS\n";
+            cout << "================================================================\n";
+            cout << " [1] Total Medical Billing - Grouped by Dataset\n";
+            cout << " [2] Total Medical Cost    - Group by Care Type\n";
+            cout << " [3] Expenditure & Visit Duration Comparison\n";
+            cout << " [4] Expenditure Comparison    - Grouped by Age Group & Dataset\n";
+            cout << " [5] Visit Duration Comparison - Grouped by Age Group & Dataset\n";
+            cout << " [0] Back to Main Menu\n";
+            cout << "================================================================\n";
+
+            int analysisChoice = getValidatedInteger("Enter your choice: ");
+
+            if (analysisChoice == 0) {
+                break;
             }
 
-
-            // ------------------------------------------------
-            // 3.4 Age Group Expenditure Comparison
-            // ------------------------------------------------
-
-            else if (analysisChoice == 4) {
-
-                printAgeGroupExpenditureComparison(
-                    facilityA,
-                    facilityB,
-                    facilityC
-                );
-            }
-
-
-            // ------------------------------------------------
-            // 3.5 Age Group Visit Duration Comparison
-            // ------------------------------------------------
-
-            else if (analysisChoice == 5) {
-
-                printAgeGroupVisitDurationComparison(
-                    facilityA,
-                    facilityB,
-                    facilityC
-                );
-            }
-
-
-            // ------------------------------------------------
-            // 3.6 Full Analysis
-            // ------------------------------------------------
-
-            else if (analysisChoice == 6) {
-
-                cout << "\n================ FULL HEALTHCARE ANALYSIS ================\n";
-
+            if (analysisChoice == 1) {
                 printTotalBillingComparison(
                     facilityA,
                     facilityB,
                     facilityC
                 );
+            }
 
-                printCareTypeSummary(
-                    facilityA,
-                    "Facility A - General Hospital"
-                );
+            else if (analysisChoice == 2) {
+                while (true) {
+                    cout << "\n============================================================\n";
+                    cout << "                    SELECT DATASET\n";
+                    cout << "============================================================\n";
+                    cout << " [1] Facility A - General Hospital\n";
+                    cout << " [2] Facility B - University Medical Center\n";
+                    cout << " [3] Facility C - Community Clinic\n";
+                    cout << " [4] All Facilities\n";
+                    cout << " [0] Back\n";
+                    cout << "============================================================\n";
 
-                printCareTypeSummary(
-                    facilityB,
-                    "Facility B - University Medical Center"
-                );
+                    int datasetChoice =
+                        getMenuChoice("Enter your choice: ", 1, 4);
 
-                printCareTypeSummary(
-                    facilityC,
-                    "Facility C - Community Clinic"
-                );
+                    if (datasetChoice == 0) {
+                        break;
+                    }
 
+                    if (datasetChoice == 1) {
+                        printCareTypeSummary(
+                            facilityA,
+                            "Facility A - General Hospital"
+                        );
+                    }
+
+                    else if (datasetChoice == 2) {
+                        printCareTypeSummary(
+                            facilityB,
+                            "Facility B - University Medical Center"
+                        );
+                    }
+
+                    else if (datasetChoice == 3) {
+                        printCareTypeSummary(
+                            facilityC,
+                            "Facility C - Community Clinic"
+                        );
+                    }
+
+                    else if (datasetChoice == 4) {
+                        printCareTypeSummary(
+                            facilityA,
+                            "Facility A - General Hospital"
+                        );
+
+                        printCareTypeSummary(
+                            facilityB,
+                            "Facility B - University Medical Center"
+                        );
+
+                        printCareTypeSummary(
+                            facilityC,
+                            "Facility C - Community Clinic"
+                        );
+                    }
+                }
+            }
+
+            else if (analysisChoice == 3) {
                 printDatasetComparison(
                     facilityA,
                     facilityB,
                     facilityC
                 );
+            }
 
+            else if (analysisChoice == 4) {
                 printAgeGroupExpenditureComparison(
                     facilityA,
                     facilityB,
                     facilityC
                 );
+            }
 
+            else if (analysisChoice == 5) {
                 printAgeGroupVisitDurationComparison(
                     facilityA,
                     facilityB,
@@ -443,372 +475,632 @@ int main() {
                 );
             }
 
-
-            // ------------------------------------------------
-            // Invalid Analysis Option
-            // ------------------------------------------------
-
             else {
-
-                cout << "\nInvalid analysis option.\n";
+                cout << "\nInvalid analysis option.";
             }
         }
+    }
 
         // ====================================================
         // OPTION 4: Sorting Experiments
         // ====================================================
-
         else if (mainChoice == 4) {
-            cout << "\n========================================================\n";
-            cout << "               DATASET SORTING EXPERIMENTS                  \n";
-            cout << "========================================================\n";
+            while (true) {
+                cout << "\n============================================================\n";
+                cout << "               DATASET SORTING EXPERIMENTS\n";
+                cout << "============================================================\n";
+                cout << " [1] Bubble Sort\n";
+                cout << " [2] Quick Sort\n";
+                cout << " [3] Merge Sort\n";
+                cout << " [4] All 3 Algorithms (Comparison)\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
 
-            cout << " Select a sorting algorithm:\n";
-            cout << "  [1] Bubble Sort\n";
-            cout << "  [2] Quick Sort\n";
-            cout << "  [3] Merge Sort\n";
-			cout << "  [4] All 3 algorithms (for comparison)\n";
-            cout << " Enter choice (1-4): ";
-            int algoChoice = 0;
-            cin >> algoChoice;
-            if (algoChoice < 1 || algoChoice > 4) {
-                cout << "Invalid algorithm selection.\n";
-                continue;
-            }
+                int algoChoice =
+                    getMenuChoice("Enter your choice: ", 1, 4);
 
-            cout << "\n Select a dataset to sort:\n";
-            cout << "  [1] Facility A (General Hospital)\n";
-            cout << "  [2] Facility B (University Medical Center)\n";
-            cout << "  [3] Facility C (Community Health Clinic)\n";
-            cout << "  [4] All 3 facilities\n";
-            cout << " Enter choice (1-4): ";
-            int datasetChoice = 0;
-            cin >> datasetChoice;
-			if (datasetChoice < 1 || datasetChoice > 4) {
-				cout << "Invalid dataset selection.\n";
-				continue;
-			}
+                if (algoChoice == 0) {
+                    break;
+                }
 
-            cout << "\n Select an attribute to sort by:\n";
-            cout << "  [1] Age\n";
-            cout << "  [2] Visit duration (length of stay)\n";
-            cout << "  [3] Total medical cost\n";
-            cout << " Enter choice (1-3): ";
-            int attrChoice = 0;
-            cin >> attrChoice;
-			if (attrChoice < 1 || attrChoice > 3) {
-				cout << "Invalid attribute selection.\n";
-				continue;
-			}
+                cout << "\n============================================================\n";
+                cout << "                    SELECT DATASET\n";
+                cout << "============================================================\n";
+                cout << " [1] Facility A - General Hospital\n";
+                cout << " [2] Facility B - University Medical Center\n";
+                cout << " [3] Facility C - Community Clinic\n";
+                cout << " [4] All 3 Facilities\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
 
-            SortCriterion criterion = SORT_BY_AGE;
-            if (attrChoice == 2) {
-                criterion = SORT_BY_VISIT_DURATION;
-            }
-            else if (attrChoice == 3) {
-                criterion = SORT_BY_TOTAL_COST;
-            }
+                int datasetChoice =
+                    getMenuChoice("Enter your choice: ", 1, 4);
 
-            cout << "\n Select an ordering:\n";
-            cout << "  [1] Ascending\n";
-            cout << "  [2] Descending\n";
-            cout << " Enter choice (1-2): ";
-            int orderChoice = 0;
-            cin >> orderChoice;
-            if (orderChoice < 1 || orderChoice > 2) {
-                cout << "Invalid order selection.\n";
-                continue;
-            }
-            SortOrder order = (orderChoice == 2) ? DESCENDING : ASCENDING;
+                if (datasetChoice == 0) {
+                    break;
+                }
 
-            // Execute the chosen algorithm on the chosen dataset(s)
-            if (algoChoice == 1) {
-                if (datasetChoice == 1) {
-                    runBubbleSortExperiment(facilityA, "Facility A", criterion, order);
+                cout << "\n============================================================\n";
+                cout << "                  SELECT SORT ATTRIBUTE\n";
+                cout << "============================================================\n";
+                cout << " [1] Age\n";
+                cout << " [2] Visit Duration (Length of Stay)\n";
+                cout << " [3] Total Medical Cost\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
+
+                int attrChoice =
+                    getMenuChoice("Enter your choice: ", 1, 3);
+
+                if (attrChoice == 0) {
+                    break;
                 }
-                else if (datasetChoice == 2) {
-                    runBubbleSortExperiment(facilityB, "Facility B", criterion, order);
+
+                SortCriterion criterion = SORT_BY_AGE;
+
+                if (attrChoice == 2) {
+                    criterion = SORT_BY_VISIT_DURATION;
                 }
-                else if (datasetChoice == 3) {
-                    runBubbleSortExperiment(facilityC, "Facility C", criterion, order);
+                else if (attrChoice == 3) {
+                    criterion = SORT_BY_TOTAL_COST;
                 }
-                else if (datasetChoice == 4) {
-                    runBubbleSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
+
+                cout << "\n============================================================\n";
+                cout << "                    SELECT SORT ORDER\n";
+                cout << "============================================================\n";
+                cout << " [1] Ascending\n";
+                cout << " [2] Descending\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
+
+                int orderChoice =
+                    getMenuChoice("Enter your choice: ", 1, 2);
+
+                if (orderChoice == 0) {
+                    break;
                 }
-                else {
-                    cout << "Invalid dataset selection.\n";
+
+                SortOrder order =
+                    (orderChoice == 2)
+                        ? DESCENDING
+                        : ASCENDING;
+
+                if (algoChoice == 1) {
+                    if (datasetChoice == 1) {
+                        runBubbleSortExperiment(
+                            facilityA,
+                            "Facility A",
+                            criterion,
+                            order
+                        );
+                    }
+                    else if (datasetChoice == 2) {
+                        runBubbleSortExperiment(
+                            facilityB,
+                            "Facility B",
+                            criterion,
+                            order
+                        );
+                    }
+                    else if (datasetChoice == 3) {
+                        runBubbleSortExperiment(
+                            facilityC,
+                            "Facility C",
+                            criterion,
+                            order
+                        );
+                    }
+                    else {
+                        runBubbleSortAllFacilities(
+                            facilityA,
+                            facilityB,
+                            facilityC,
+                            criterion,
+                            order
+                        );
+                    }
                 }
-            }
-            else if (algoChoice == 2) {
-                if (datasetChoice == 1) {
-                    runQuickSortExperiment(facilityA, "Facility A", criterion, order);
+                else if (algoChoice == 2) {
+                    if (datasetChoice == 1) {
+                        runQuickSortExperiment(
+                            facilityA,
+                            "Facility A",
+                            criterion,
+                            order
+                        );
+                    }
+                    else if (datasetChoice == 2) {
+                        runQuickSortExperiment(
+                            facilityB,
+                            "Facility B",
+                            criterion,
+                            order
+                        );
+                    }
+                    else if (datasetChoice == 3) {
+                        runQuickSortExperiment(
+                            facilityC,
+                            "Facility C",
+                            criterion,
+                            order
+                        );
+                    }
+                    else {
+                        runQuickSortAllFacilities(
+                            facilityA,
+                            facilityB,
+                            facilityC,
+                            criterion,
+                            order
+                        );
+                    }
                 }
-                else if (datasetChoice == 2) {
-                    runQuickSortExperiment(facilityB, "Facility B", criterion, order);
+                else if (algoChoice == 3) {
+                    if (datasetChoice == 1) {
+                        runMergeSortExperiment(
+                            facilityA,
+                            "Facility A",
+                            criterion,
+                            order
+                        );
+                    }
+                    else if (datasetChoice == 2) {
+                        runMergeSortExperiment(
+                            facilityB,
+                            "Facility B",
+                            criterion,
+                            order
+                        );
+                    }
+                    else if (datasetChoice == 3) {
+                        runMergeSortExperiment(
+                            facilityC,
+                            "Facility C",
+                            criterion,
+                            order
+                        );
+                    }
+                    else {
+                        runMergeSortAllFacilities(
+                            facilityA,
+                            facilityB,
+                            facilityC,
+                            criterion,
+                            order
+                        );
+                    }
                 }
-                else if (datasetChoice == 3) {
-                    runQuickSortExperiment(facilityC, "Facility C", criterion, order);
+                else if (algoChoice == 4) {
+                    if (datasetChoice == 1) {
+                        runAllAlgorithmsExperiment(
+                            facilityA,
+                            "Facility A",
+                            criterion,
+                            order
+                        );
+                    }
+                    else if (datasetChoice == 2) {
+                        runAllAlgorithmsExperiment(
+                            facilityB,
+                            "Facility B",
+                            criterion,
+                            order
+                        );
+                    }
+                    else if (datasetChoice == 3) {
+                        runAllAlgorithmsExperiment(
+                            facilityC,
+                            "Facility C",
+                            criterion,
+                            order
+                        );
+                    }
+                    else {
+                        runAllAlgorithmsAllFacilities(
+                            facilityA,
+                            facilityB,
+                            facilityC,
+                            criterion,
+                            order
+                        );
+                    }
                 }
-                else if (datasetChoice == 4) {
-                    runQuickSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
-                }
-                else {
-                    cout << "Invalid dataset selection.\n";
-                }
-            }
-            else if (algoChoice == 3) {
-                if (datasetChoice == 1) {
-                    runMergeSortExperiment(facilityA, "Facility A", criterion, order);
-                }
-                else if (datasetChoice == 2) {
-                    runMergeSortExperiment(facilityB, "Facility B", criterion, order);
-                }
-                else if (datasetChoice == 3) {
-                    runMergeSortExperiment(facilityC, "Facility C", criterion, order);
-                }
-                else if (datasetChoice == 4) {
-                    runMergeSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
-                }
-                else {
-                    cout << "Invalid dataset selection.\n";
-                }
-            }
-            else if (algoChoice == 4) {
-                if (datasetChoice == 1) {
-                    runAllAlgorithmsExperiment(facilityA, "Facility A", criterion, order);
-                }
-                else if (datasetChoice == 2) {
-                    runAllAlgorithmsExperiment(facilityB, "Facility B", criterion, order);
-                }
-                else if (datasetChoice == 3) {
-                    runAllAlgorithmsExperiment(facilityC, "Facility C", criterion, order);
-                }
-                else if (datasetChoice == 4) {
-                    runAllAlgorithmsAllFacilities(facilityA, facilityB, facilityC, criterion, order);
-                }
-                else {
-                    cout << "Invalid dataset selection.\n";
-                }
+
+                cout << "\nSorting experiment completed.\n";
             }
         }
 
         // ====================================================
         // OPTION 5: Searching Experiments
         // ====================================================
-
         else if (mainChoice == 5) {
-            cout << "\n============================================================\n";
-            cout << "                 DATASET SEARCHING EXPERIMENTS              \n";
-            cout << "============================================================\n";
+            while (true) {
+                cout << "\n============================================================\n";
+                cout << "                 DATASET SEARCHING EXPERIMENTS\n";
+                cout << "============================================================\n";
 
-            int datasetChoice = askDatasetChoice();
-            const SinglyLinkedList* selectedLL = selectDataset(datasetChoice, facilityA, facilityB, facilityC);
+                int datasetChoice = askDatasetChoice();
 
-            if (selectedLL == nullptr) {
-                cout << "Invalid dataset selection.\n";
-                continue;
-            }
-
-            string facName = getDatasetName(datasetChoice);
-
-            cout << "\nSelect a search criterion:\n";
-            cout << " [1] Search by Patient ID (Unsorted Linear vs. Sorted Early-Exit)\n";
-            cout << " [2] Search by Care Type (Linear Search)\n";
-            cout << " [3] Search by Age Group (Unsorted Linear vs. Sorted Early-Exit)\n";
-            cout << " [4] Search by Visit Duration Threshold (Unsorted Linear vs. Sorted Early-Exit)\n";
-            cout << " [5] Search by Total Cost Range (Unsorted Linear vs. Sorted Early-Exit)\n";
-            cout << "Enter choice (1-5): ";
-            int searchOption = 0;
-            cin >> searchOption;
-
-            if (searchOption == 1) {
-                cout << "\n------------------------------------------------------------\n";
-                cout << "                SEARCH BY PATIENT ID                        \n";
-                cout << "------------------------------------------------------------\n";
-                cout << "Enter Patient ID (e.g., PT1001 to PT1200): ";
-                string pid;
-                cin >> pid;
-
-                // Normalize input to uppercase (e.g., pt1010 -> PT1010)
-                for (char& c : pid) {
-                    c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
+                if (datasetChoice == 0) {
+                    break;
                 }
 
-                SearchResult unsortedRes = linearSearchByID(*selectedLL, pid);
-                SearchResult sortedRes = sortedLinearSearchByID(*selectedLL, pid);
+                const SinglyLinkedList* selectedLL =
+                    selectDataset(
+                        datasetChoice,
+                        facilityA,
+                        facilityB,
+                        facilityC
+                    );
 
-                printSearchResults(sortedRes, "Patient ID == " + pid);
-                printSearchComparison(unsortedRes, sortedRes);
+                string facName =
+                    getDatasetName(datasetChoice);
 
-            } else if (searchOption == 2) {
-                cout << "\n------------------------------------------------------------\n";
-                cout << "                SEARCH BY CARE TYPE                         \n";
-                cout << "------------------------------------------------------------\n";
-                cout << "Select Care Type:\n";
-                cout << " [1] Emergency\n";
-                cout << " [2] Inpatient\n";
-                cout << " [3] Outpatient\n";
-                cout << " [4] Routine Checkup\n";
-                cout << " [5] Vaccination\n";
-                cout << " [6] Rehabilitation\n";
-                cout << "Enter choice (1-6): ";
-                int ctChoice = 0;
-                cin >> ctChoice;
+                while (true) {
+                    cout << "\n============================================================\n";
+                    cout << "                  SELECT SEARCH CRITERION\n";
+                    cout << "============================================================\n";
+                    cout << " [1] Patient ID\n";
+                    cout << " [2] Care Type\n";
+                    cout << " [3] Age Group\n";
+                    cout << " [4] Visit Duration Threshold\n";
+                    cout << " [5] Total Cost Range\n";
+                    cout << " [0] Select Another Dataset / Back\n";
+                    cout << "============================================================\n";
 
-                string ct;
-                if (ctChoice == 1) {
-                    ct = "Emergency";
-                } else if (ctChoice == 2) {
-                    ct = "Inpatient";
-                } else if (ctChoice == 3) {
-                    ct = "Outpatient";
-                } else if (ctChoice == 4) {
-                    ct = "Routine Checkup";
-                } else if (ctChoice == 5) {
-                    ct = "Vaccination";
-                } else if (ctChoice == 6) {
-                    ct = "Rehabilitation";
-                } else {
-                    cout << "\nInvalid Care Type selection.\n";
-                    continue;
+                    int searchOption =
+                        getMenuChoice("Enter your choice: ", 1, 5);
+
+                    if (searchOption == 0) {
+                        break;
+                    }
+
+                    if (searchOption == 1) {
+                        cout << "\n------------------------------------------------------------\n";
+                        cout << "                SEARCH BY PATIENT ID\n";
+                        cout << "------------------------------------------------------------\n";
+                        cout << "Enter Patient ID (e.g., PT1001): ";
+
+                        string pid;
+                        cin >> pid;
+
+                        for (char& c : pid) {
+                            c = static_cast<char>(
+                                toupper(static_cast<unsigned char>(c))
+                            );
+                        }
+
+                        SearchResult unsortedRes =
+                            linearSearchByID(
+                                *selectedLL,
+                                pid
+                            );
+
+                        SearchResult sortedRes =
+                            sortedLinearSearchByID(
+                                *selectedLL,
+                                pid
+                            );
+
+                        printSearchResults(
+                            sortedRes,
+                            "Patient ID == " + pid
+                        );
+
+                        printSearchComparison(
+                            unsortedRes,
+                            sortedRes
+                        );
+                    }
+
+                    else if (searchOption == 2) {
+                        while (true) {
+                            cout << "\n------------------------------------------------------------\n";
+                            cout << "                SEARCH BY CARE TYPE\n";
+                            cout << "------------------------------------------------------------\n";
+                            cout << " [1] Emergency\n";
+                            cout << " [2] Inpatient\n";
+                            cout << " [3] Outpatient\n";
+                            cout << " [4] Routine Checkup\n";
+                            cout << " [5] Vaccination\n";
+                            cout << " [6] Rehabilitation\n";
+                            cout << " [0] Back\n";
+
+                            int ctChoice =
+                                getMenuChoice(
+                                    "Enter your choice: ",
+                                    1,
+                                    6
+                                );
+
+                            if (ctChoice == 0) {
+                                break;
+                            }
+
+                            string careType;
+
+                            if (ctChoice == 1) {
+                                careType = "Emergency";
+                            }
+                            else if (ctChoice == 2) {
+                                careType = "Inpatient";
+                            }
+                            else if (ctChoice == 3) {
+                                careType = "Outpatient";
+                            }
+                            else if (ctChoice == 4) {
+                                careType = "Routine Checkup";
+                            }
+                            else if (ctChoice == 5) {
+                                careType = "Vaccination";
+                            }
+                            else {
+                                careType = "Rehabilitation";
+                            }
+
+                            SearchResult result =
+                                linearSearchByCareType(
+                                    *selectedLL,
+                                    careType
+                                );
+
+                            printSearchResults(
+                                result,
+                                "Care Type == " + careType
+                            );
+
+                            printSearchPerformanceSingle(result);
+                            break;
+                        }
+                    }
+
+                    else if (searchOption == 3) {
+                        while (true) {
+                            cout << "\n------------------------------------------------------------\n";
+                            cout << "                SEARCH BY AGE GROUP\n";
+                            cout << "------------------------------------------------------------\n";
+                            cout << " [1] Pediatrics & Adolescents (0-17)\n";
+                            cout << " [2] Young Adults / University Students (18-25)\n";
+                            cout << " [3] Working Adults - Early Career (26-45)\n";
+                            cout << " [4] Working Adults - Late Career (46-60)\n";
+                            cout << " [5] Senior Citizens / Geriatric Care (61-100)\n";
+                            cout << " [0] Back\n";
+
+                            int groupChoice =
+                                getMenuChoice(
+                                    "Enter your choice: ",
+                                    1,
+                                    5
+                                );
+
+                            if (groupChoice == 0) {
+                                break;
+                            }
+
+                            AgeGroup targetGroup =
+                                static_cast<AgeGroup>(
+                                    groupChoice - 1
+                                );
+
+                            SearchResult unsortedRes =
+                                linearSearchByAgeGroup(
+                                    *selectedLL,
+                                    targetGroup
+                                );
+
+                            printSearchResults(
+                                unsortedRes,
+                                "Age Group == " +
+                                    ageGroupLabel(targetGroup)
+                            );
+
+                            SinglyLinkedList sortedLL =
+                                *selectedLL;
+
+                            SortPerformanceMetrics metrics;
+
+                            quickSortLinkedList(
+                                sortedLL,
+                                SORT_BY_AGE,
+                                ASCENDING,
+                                facName,
+                                metrics
+                            );
+
+                            SearchResult sortedRes =
+                                sortedLinearSearchByAgeGroup(
+                                    sortedLL,
+                                    targetGroup
+                                );
+
+                            printSearchComparison(
+                                unsortedRes,
+                                sortedRes
+                            );
+
+                            break;
+                        }
+                    }
+
+                    else if (searchOption == 4) {
+                        while (true) {
+                            cout << "\n------------------------------------------------------------\n";
+                            cout << "           SEARCH BY VISIT DURATION THRESHOLD\n";
+                            cout << "------------------------------------------------------------\n";
+                            cout << "Enter minimum stay duration in hours (-1 to go back): ";
+
+                            int minHours;
+
+                            if (!(cin >> minHours)) {
+                                cout << "Invalid input. Please enter a number.\n";
+                                cin.clear();
+                                cin.ignore(
+                                    numeric_limits<streamsize>::max(),
+                                    '\n'
+                                );
+                                continue;
+                            }
+
+                            if (minHours == -1) {
+                                break;
+                            }
+
+                            if (minHours < 0) {
+                                cout << "Duration cannot be negative.\n";
+                                continue;
+                            }
+
+                            SearchResult unsortedRes =
+                                linearSearchByStayThreshold(
+                                    *selectedLL,
+                                    minHours
+                                );
+
+                            printSearchResults(
+                                unsortedRes,
+                                "Stay Duration > " +
+                                    to_string(minHours) +
+                                    " hours"
+                            );
+
+                            SinglyLinkedList sortedLL =
+                                *selectedLL;
+
+                            SortPerformanceMetrics metrics;
+
+                            quickSortLinkedList(
+                                sortedLL,
+                                SORT_BY_VISIT_DURATION,
+                                ASCENDING,
+                                facName,
+                                metrics
+                            );
+
+                            SearchResult sortedRes =
+                                sortedLinearSearchByStayThreshold(
+                                    sortedLL,
+                                    minHours
+                                );
+
+                            printSearchComparison(
+                                unsortedRes,
+                                sortedRes
+                            );
+
+                            break;
+                        }
+                    }
+
+                    else if (searchOption == 5) {
+                        while (true) {
+                            cout << "\n------------------------------------------------------------\n";
+                            cout << "               SEARCH BY TOTAL COST RANGE\n";
+                            cout << "------------------------------------------------------------\n";
+                            cout << "Enter minimum cost in MYR (-1 to go back): ";
+
+                            double minCost;
+
+                            if (!(cin >> minCost)) {
+                                cout << "Invalid input. Please enter a number.\n";
+                                cin.clear();
+                                cin.ignore(
+                                    numeric_limits<streamsize>::max(),
+                                    '\n'
+                                );
+                                continue;
+                            }
+
+                            if (minCost == -1) {
+                                break;
+                            }
+
+                            if (minCost < 0) {
+                                cout << "Minimum cost cannot be negative.\n";
+                                continue;
+                            }
+
+                            cout << "Enter maximum cost in MYR: ";
+
+                            double maxCost;
+
+                            if (!(cin >> maxCost)) {
+                                cout << "Invalid input. Please enter a number.\n";
+                                cin.clear();
+                                cin.ignore(
+                                    numeric_limits<streamsize>::max(),
+                                    '\n'
+                                );
+                                continue;
+                            }
+
+                            if (maxCost < 0) {
+                                cout << "Maximum cost cannot be negative.\n";
+                                continue;
+                            }
+
+                            if (minCost > maxCost) {
+                                cout << "Minimum cost cannot exceed maximum cost.\n";
+                                continue;
+                            }
+
+                            SearchResult unsortedRes =
+                                linearSearchByTotalCostRange(
+                                    *selectedLL,
+                                    minCost,
+                                    maxCost
+                                );
+
+                            printSearchResults(
+                                unsortedRes,
+                                "Total Cost between MYR " +
+                                    to_string(
+                                        static_cast<int>(minCost)
+                                    ) +
+                                    " and MYR " +
+                                    to_string(
+                                        static_cast<int>(maxCost)
+                                    )
+                            );
+
+                            SinglyLinkedList sortedLL =
+                                *selectedLL;
+
+                            SortPerformanceMetrics metrics;
+
+                            quickSortLinkedList(
+                                sortedLL,
+                                SORT_BY_TOTAL_COST,
+                                ASCENDING,
+                                facName,
+                                metrics
+                            );
+
+                            SearchResult sortedRes =
+                                sortedLinearSearchByTotalCostRange(
+                                    sortedLL,
+                                    minCost,
+                                    maxCost
+                                );
+
+                            printSearchComparison(
+                                unsortedRes,
+                                sortedRes
+                            );
+
+                            break;
+                        }
+                    }
                 }
-
-                SearchResult res = linearSearchByCareType(*selectedLL, ct);
-                printSearchResults(res, "Care Type == " + ct);
-                printSearchPerformanceSingle(res);
-
-            } else if (searchOption == 3) {
-                cout << "\n------------------------------------------------------------\n";
-                cout << "                SEARCH BY AGE GROUP                         \n";
-                cout << "------------------------------------------------------------\n";
-                cout << "Select Age Group:\n";
-                cout << " [1] Pediatrics     (0 - 12 years)\n";
-                cout << " [2] Young Adult    (13 - 25 years)\n";
-                cout << " [3] Early Career   (26 - 40 years)\n";
-                cout << " [4] Late Career    (41 - 60 years)\n";
-                cout << " [5] Senior         (61+ years)\n";
-                cout << "Enter choice (1-5): ";
-                int gChoice = 0;
-                cin >> gChoice;
-
-                if (gChoice >= 1 && gChoice <= AGE_GROUP_COUNT) {
-                    AgeGroup targetGroup = static_cast<AgeGroup>(gChoice - 1);
-
-                    // 1. Unsorted search
-                    SearchResult unsortedRes = linearSearchByAgeGroup(*selectedLL, targetGroup);
-                    printSearchResults(unsortedRes, "Age Group == " + ageGroupLabel(targetGroup));
-
-                    // 2. Sort copy by Age ascending
-                    SinglyLinkedList sortedLL = *selectedLL;
-                    SortPerformanceMetrics metrics;
-                    quickSortLinkedList(sortedLL, SORT_BY_AGE, ASCENDING, facName, metrics);
-
-                    // 3. Sorted Early-Exit Search
-                    SearchResult sortedRes = sortedLinearSearchByAgeGroup(sortedLL, targetGroup);
-
-                    // 4. Comparison Table
-                    printSearchComparison(unsortedRes, sortedRes);
-                } else {
-                    cout << "\nInvalid Age Group selection.\n";
-                }
-
-            } else if (searchOption == 4) {
-                cout << "\n------------------------------------------------------------\n";
-                cout << "           SEARCH BY VISIT DURATION THRESHOLD               \n";
-                cout << "------------------------------------------------------------\n";
-                cout << "Enter Minimum Stay Duration in Hours (e.g. 1 to 150): ";
-                int minHrs = 0;
-                if (!(cin >> minHrs) || minHrs < 0) {
-                    cin.clear();
-                    string discard;
-                    getline(cin, discard);
-                    cout << "\nInvalid duration input.\n";
-                    continue;
-                }
-
-                // 1. Unsorted search
-                SearchResult unsortedRes = linearSearchByStayThreshold(*selectedLL, minHrs);
-                printSearchResults(unsortedRes, "Stay Duration > " + to_string(minHrs) + " hours");
-
-                // 2. Sort copy by Visit Duration ascending
-                SinglyLinkedList sortedLL = *selectedLL;
-                SortPerformanceMetrics metrics;
-                quickSortLinkedList(sortedLL, SORT_BY_VISIT_DURATION, ASCENDING, facName, metrics);
-
-                // 3. Sorted Search
-                SearchResult sortedRes = sortedLinearSearchByStayThreshold(sortedLL, minHrs);
-
-                // 4. Comparison Table
-                printSearchComparison(unsortedRes, sortedRes);
-
-            } else if (searchOption == 5) {
-                cout << "\n------------------------------------------------------------\n";
-                cout << "               SEARCH BY TOTAL COST RANGE                   \n";
-                cout << "------------------------------------------------------------\n";
-                cout << "Enter Minimum Total Cost in MYR (e.g. 0, 500, 2000): ";
-                double minCost = 0.0;
-                if (!(cin >> minCost) || minCost < 0) {
-                    cin.clear();
-                    string discard;
-                    getline(cin, discard);
-                    cout << "\nInvalid minimum cost input.\n";
-                    continue;
-                }
-
-                cout << "Enter Maximum Total Cost in MYR (e.g. 1500, 5000, 30000): ";
-                double maxCost = 0.0;
-                if (!(cin >> maxCost) || maxCost < 0) {
-                    cin.clear();
-                    string discard;
-                    getline(cin, discard);
-                    cout << "\nInvalid maximum cost input.\n";
-                    continue;
-                }
-
-                if (minCost > maxCost) {
-                    cout << "\nInvalid range: Minimum cost cannot exceed Maximum cost.\n";
-                    continue;
-                }
-
-                // 1. Unsorted search
-                SearchResult unsortedRes = linearSearchByTotalCostRange(*selectedLL, minCost, maxCost);
-                printSearchResults(unsortedRes, "Total Cost between MYR " + to_string((int)minCost) + " and MYR " + to_string((int)maxCost));
-
-                // 2. Sort copy by Total Cost ascending
-                SinglyLinkedList sortedLL = *selectedLL;
-                SortPerformanceMetrics metrics;
-                quickSortLinkedList(sortedLL, SORT_BY_TOTAL_COST, ASCENDING, facName, metrics);
-
-                // 3. Sorted Early-Exit Search
-                SearchResult sortedRes = sortedLinearSearchByTotalCostRange(sortedLL, minCost, maxCost);
-
-                // 4. Comparison Table
-                printSearchComparison(unsortedRes, sortedRes);
-
-            } else {
-                cout << "\nInvalid search option.\n";
             }
         }
 
-
-
-        // ====================================================
-        // OPTION 99: Exit
-        // ====================================================
-
         else if (mainChoice == 99) {
-
             cout << "\nProgram terminated successfully.\n";
         }
 
-
-        // ====================================================
-        // Invalid Main Menu Choice
-        // ====================================================
-
         else {
-
-            cout << "\nInvalid choice. Please select 1, 2, 3, or 99.\n";
+            cout << "\nInvalid choice. Please select 1, 2, 3, 4, 5, or 99.";
+            continue;
         }
     }
 
