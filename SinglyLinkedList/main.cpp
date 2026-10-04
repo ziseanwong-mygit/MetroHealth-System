@@ -248,6 +248,93 @@ int askDatasetChoice() {
     }
 }
 
+inline void printCareTypeSummaryAll(
+    const SinglyLinkedList& facilityA,
+    const SinglyLinkedList& facilityB,
+    const SinglyLinkedList& facilityC
+) {
+    string names[MAX_CARE_TYPES];
+    int counts[MAX_CARE_TYPES] = {0};
+    double costs[MAX_CARE_TYPES] = {0.0};
+    double visitDurations[MAX_CARE_TYPES] = {0.0};
+    int distinctTypes = 0;
+
+    const SinglyLinkedList* facilities[3] = {
+        &facilityA,
+        &facilityB,
+        &facilityC
+    };
+
+    for (int f = 0; f < 3; f++) {
+        for (Node* current = facilities[f]->getHead();
+             current != nullptr;
+             current = current->next) {
+
+            const Patient& patient = current->data;
+
+            int foundIndex = -1;
+
+            for (int i = 0; i < distinctTypes; i++) {
+                if (names[i] == patient.careType) {
+                    foundIndex = i;
+                    break;
+                }
+            }
+
+            if (foundIndex != -1) {
+                counts[foundIndex]++;
+                costs[foundIndex] += patient.totalCost;
+                visitDurations[foundIndex] += patient.lengthOfStay;
+            }
+            else if (distinctTypes < MAX_CARE_TYPES) {
+                names[distinctTypes] = patient.careType;
+                counts[distinctTypes] = 1;
+                costs[distinctTypes] = patient.totalCost;
+                visitDurations[distinctTypes] = patient.lengthOfStay;
+                distinctTypes++;
+            }
+        }
+    }
+
+    cout << "\n====================================================================================================\n";
+    cout << "                     CARE TYPE EXPENDITURE SUMMARY: ALL FACILITIES\n";
+    cout << "====================================================================================================\n";
+
+    cout << left
+         << setw(24) << "Care Type"
+         << right
+         << setw(12) << "Patients"
+         << setw(20) << "Total Cost (MYR)"
+         << setw(18) << "Avg Cost (MYR)"
+         << setw(18) << "Avg Stay (hrs)"
+         << "\n";
+
+    cout << "----------------------------------------------------------------------------------------------------\n";
+
+    for (int i = 0; i < distinctTypes; i++) {
+        double averageCost =
+            counts[i] > 0
+                ? costs[i] / counts[i]
+                : 0.0;
+
+        double averageStay =
+            counts[i] > 0
+                ? visitDurations[i] / counts[i]
+                : 0.0;
+
+        cout << left
+             << setw(24) << names[i]
+             << right
+             << setw(12) << counts[i]
+             << fixed << setprecision(2)
+             << setw(20) << costs[i]
+             << setw(18) << averageCost
+             << setw(18) << averageStay
+             << "\n";
+    }
+
+    cout << "====================================================================================================\n";
+}
 
 int main() {
     // Singly linked lists creation:
@@ -433,19 +520,10 @@ int main() {
                     }
 
                     else if (datasetChoice == 4) {
-                        printCareTypeSummary(
+                        printCareTypeSummaryAll(
                             facilityA,
-                            "Facility A - General Hospital"
-                        );
-
-                        printCareTypeSummary(
                             facilityB,
-                            "Facility B - University Medical Center"
-                        );
-
-                        printCareTypeSummary(
-                            facilityC,
-                            "Facility C - Community Clinic"
+                            facilityC
                         );
                     }
                 }
