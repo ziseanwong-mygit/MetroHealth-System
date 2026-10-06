@@ -18,9 +18,12 @@ struct SearchResultArray {
     size_t memoryFootprintBytes;
     size_t pointerOverheadBytes;
     string algorithmName;
+    string timeComplexity;
+    string spaceComplexity;
 
     SearchResultArray()
-        : comparisons(0), executionTimeUs(0.0), memoryFootprintBytes(0), pointerOverheadBytes(0), algorithmName("") {}
+        : comparisons(0), executionTimeUs(0.0), memoryFootprintBytes(0), pointerOverheadBytes(0),
+          algorithmName(""), timeComplexity("O(N)"), spaceComplexity("O(1)") {}
 
     // Calculate Memory Footprint and Pointer Overhead in bytes
     void calculateMetrics(){
@@ -33,6 +36,8 @@ struct SearchResultArray {
 inline SearchResultArray linearSearchByID(const DynamicArray& arr, const string& targetID){
     SearchResultArray result;
     result.algorithmName = "Array Linear Search (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
     
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -60,6 +65,8 @@ inline SearchResultArray binarySearchByID(const DynamicArray& arr, const string&
     
     SearchResultArray result;
     result.algorithmName = "Array Binary Search (Sorted)";
+    result.timeComplexity = "O(log N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -94,6 +101,8 @@ inline SearchResultArray binarySearchByID(const DynamicArray& arr, const string&
 inline SearchResultArray linearSearchByCareType(const DynamicArray& arr, const string& targetCareType){
     SearchResultArray result;
     result.algorithmName = "Array Linear Search by Care Type (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -118,6 +127,8 @@ inline SearchResultArray linearSearchByCareType(const DynamicArray& arr, const s
 inline SearchResultArray linearSearchByAgeGroup(const DynamicArray& arr, AgeGroup targetGroup){
     SearchResultArray result;
     result.algorithmName = "Array Linear Search by Age Group (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -142,6 +153,8 @@ inline SearchResultArray linearSearchByAgeGroup(const DynamicArray& arr, AgeGrou
 inline SearchResultArray jumpSearchByAgeGroup(const DynamicArray& arr, AgeGroup targetGroup){
     SearchResultArray result;
     result.algorithmName = "Array Jump Search by Age Group (Sorted)";
+    result.timeComplexity = "O(sqrt(N))";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -191,6 +204,8 @@ inline SearchResultArray jumpSearchByAgeGroup(const DynamicArray& arr, AgeGroup 
 inline SearchResultArray linearSearchByStayThreshold(const DynamicArray& arr, int minHours){
     SearchResultArray result;
     result.algorithmName = "Array Linear Search by Stay Threshold (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -215,6 +230,8 @@ inline SearchResultArray linearSearchByStayThreshold(const DynamicArray& arr, in
 inline SearchResultArray jumpSearchByStayThreshold(const DynamicArray& arr, int minHours){
     SearchResultArray result;
     result.algorithmName = "Array Jump Search by Stay Threshold (Sorted)";
+    result.timeComplexity = "O(sqrt(N))";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -262,6 +279,8 @@ inline SearchResultArray jumpSearchByStayThreshold(const DynamicArray& arr, int 
 inline SearchResultArray linearSearchByTotalCostRange(const DynamicArray& arr, double minCost, double maxCost){
     SearchResultArray result;
     result.algorithmName = "Array Linear Search by Cost Range (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start Timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -286,6 +305,8 @@ inline SearchResultArray linearSearchByTotalCostRange(const DynamicArray& arr, d
 inline SearchResultArray jumpSearchByTotalCostRange(const DynamicArray& arr, double minCost, double maxCost){
     SearchResultArray result;
     result.algorithmName = "Array Jump Search by Cost Range (Sorted)";
+    result.timeComplexity = "O(sqrt(N))";
+    result.spaceComplexity = "O(1)";
 
     //Start Timer
     auto startTime = chrono::high_resolution_clock::now();

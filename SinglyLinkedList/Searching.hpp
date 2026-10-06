@@ -19,9 +19,12 @@ struct SearchResult {
     size_t memoryFootprintBytes;
     size_t pointerOverheadBytes;
     string algorithmName;
+    string timeComplexity;
+    string spaceComplexity;
 
     SearchResult() 
-        : comparisons(0), executionTimeUs(0.0), memoryFootprintBytes(0), pointerOverheadBytes(0), algorithmName("") {}
+        : comparisons(0), executionTimeUs(0.0), memoryFootprintBytes(0), pointerOverheadBytes(0),
+          algorithmName(""), timeComplexity("O(N)"), spaceComplexity("O(1)") {}
 
     // Calculate Memory Footprint and Pointer Overhead in bytes
     void calculateMetrics(){
@@ -34,6 +37,8 @@ struct SearchResult {
 inline SearchResult linearSearchByID(const SinglyLinkedList& list, const string& targetID){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -63,6 +68,8 @@ inline SearchResult linearSearchByID(const SinglyLinkedList& list, const string&
 inline SearchResult linearSearchByCareType(const SinglyLinkedList& list, const string& targetCareType){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search by Care Type (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -90,6 +97,8 @@ inline SearchResult linearSearchByCareType(const SinglyLinkedList& list, const s
 inline SearchResult linearSearchByAgeGroup(const SinglyLinkedList& list, AgeGroup targetGroup){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search by Age Group (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -117,6 +126,8 @@ inline SearchResult linearSearchByAgeGroup(const SinglyLinkedList& list, AgeGrou
 inline SearchResult sortedLinearSearchByAgeGroup(const SinglyLinkedList& list, AgeGroup targetGroup){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search by Age Group (Sorted)";
+    result.timeComplexity = "O(N) Early-Exit";
+    result.spaceComplexity = "O(1)";
     
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -146,6 +157,8 @@ inline SearchResult sortedLinearSearchByAgeGroup(const SinglyLinkedList& list, A
 inline SearchResult linearSearchByStayThreshold(const SinglyLinkedList& list, int minHours){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search by Stay Threshold (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -173,6 +186,8 @@ inline SearchResult linearSearchByStayThreshold(const SinglyLinkedList& list, in
 inline SearchResult sortedLinearSearchByStayThreshold(const SinglyLinkedList& list, int minHours){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search by Stay Threshold (Sorted)";
+    result.timeComplexity = "O(N) Early-Exit";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -207,6 +222,8 @@ inline SearchResult sortedLinearSearchByStayThreshold(const SinglyLinkedList& li
 inline SearchResult sortedLinearSearchByID(const SinglyLinkedList& list, const string& targetID){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search by Patient ID (Sorted)";
+    result.timeComplexity = "O(N) Early-Exit";
+    result.spaceComplexity = "O(1)";
 
     //Start time
     auto startTime = chrono::high_resolution_clock::now();
@@ -240,6 +257,8 @@ inline SearchResult sortedLinearSearchByID(const SinglyLinkedList& list, const s
 inline SearchResult linearSearchByTotalCostRange(const SinglyLinkedList& list, double minCost, double maxCost){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search by Cost Range (Unsorted)";
+    result.timeComplexity = "O(N)";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();
@@ -267,6 +286,8 @@ inline SearchResult linearSearchByTotalCostRange(const SinglyLinkedList& list, d
 inline SearchResult sortedLinearSearchByTotalCostRange(const SinglyLinkedList& list, double minCost, double maxCost){
     SearchResult result;
     result.algorithmName = "Linked List Linear Search by Cost Range (Sorted)";
+    result.timeComplexity = "O(N) Early-Exit";
+    result.spaceComplexity = "O(1)";
 
     //Start timer
     auto startTime = chrono::high_resolution_clock::now();

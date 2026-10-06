@@ -597,15 +597,30 @@ int main() {
             cout << "                 DATASET SEARCHING EXPERIMENTS              \n";
             cout << "============================================================\n";
 
-            int datasetChoice = askDatasetChoice();
-            const DynamicArray* selectedArr = selectDataset(datasetChoice, facilityA, facilityB, facilityC);
+            cout << "\nSelect Dataset to Search:\n";
+            cout << " [1] Facility A - General Hospital\n";
+            cout << " [2] Facility B - University Medical Center\n";
+            cout << " [3] Facility C - Community Clinic\n";
+            cout << " [4] All 3 Facilities Combined\n";
+            cout << "Enter choice (1-4): ";
+            int datasetChoice = 0;
+            cin >> datasetChoice;
 
-            if (selectedArr == nullptr) {
-                cout << "Invalid dataset selection.\n";
+            DynamicArray allFacilitiesArr;
+            const DynamicArray* selectedArr = nullptr;
+            string facName = "";
+
+            if (datasetChoice >= 1 && datasetChoice <= 3) {
+                selectedArr = selectDataset(datasetChoice, facilityA, facilityB, facilityC);
+                facName = getDatasetName(datasetChoice);
+            } else if (datasetChoice == 4) {
+                allFacilitiesArr = combineAllFacilities(facilityA, facilityB, facilityC);
+                selectedArr = &allFacilitiesArr;
+                facName = "All 3 Facilities Combined";
+            } else {
+                cout << "\nInvalid dataset selection.\n";
                 continue;
             }
-
-            string facName = getDatasetName(datasetChoice);
 
             cout << "\nSelect a search criterion:\n";
             cout << " [1] Search by Patient ID (Unsorted Linear vs. Sorted Binary)\n";
@@ -621,7 +636,7 @@ int main() {
                 cout << "\n------------------------------------------------------------\n";
                 cout << "                SEARCH BY PATIENT ID                        \n";
                 cout << "------------------------------------------------------------\n";
-                cout << "Enter Patient ID (e.g., PT1001 to PT1200): ";
+                cout << "Enter Patient ID (e.g., PT1010): ";
                 string pid;
                 cin >> pid;
 

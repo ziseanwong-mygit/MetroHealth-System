@@ -795,24 +795,44 @@ int main() {
             while (true) {
                 cout << "\n============================================================\n";
                 cout << "                 DATASET SEARCHING EXPERIMENTS\n";
+                cout << " [1] Facility A - General Hospital\n";
+                cout << " [2] Facility B - University Medical Center\n";
+                cout << " [3] Facility C - Community Clinic\n";
+                cout << " [4] All 3 Facilities Combined\n";
+                cout << " [0] Back\n";
                 cout << "============================================================\n";
 
-                int datasetChoice = askDatasetChoice();
+                int datasetChoice =
+                    getMenuChoice("Enter your choice: ", 1, 4);
 
                 if (datasetChoice == 0) {
                     break;
                 }
 
-                const SinglyLinkedList* selectedLL =
-                    selectDataset(
-                        datasetChoice,
-                        facilityA,
-                        facilityB,
-                        facilityC
-                    );
+                SinglyLinkedList allFacilitiesLL;
+                const SinglyLinkedList* selectedLL = nullptr;
+                string facName = "";
 
-                string facName =
-                    getDatasetName(datasetChoice);
+                if (datasetChoice >= 1 && datasetChoice <= 3) {
+                    selectedLL =
+                        selectDataset(
+                            datasetChoice,
+                            facilityA,
+                            facilityB,
+                            facilityC
+                        );
+                    facName =
+                        getDatasetName(datasetChoice);
+                } else if (datasetChoice == 4) {
+                    allFacilitiesLL =
+                        combineAllFacilities(
+                            facilityA,
+                            facilityB,
+                            facilityC
+                        );
+                    selectedLL = &allFacilitiesLL;
+                    facName = "All 3 Facilities Combined";
+                }
 
                 while (true) {
                     cout << "\n============================================================\n";
@@ -837,8 +857,7 @@ int main() {
                         cout << "\n------------------------------------------------------------\n";
                         cout << "                SEARCH BY PATIENT ID\n";
                         cout << "------------------------------------------------------------\n";
-                        cout << "Enter Patient ID (e.g., PT1001): ";
-
+                        cout << "Enter Patient ID (e.g., PT1010): ";
                         string pid;
                         cin >> pid;
 
