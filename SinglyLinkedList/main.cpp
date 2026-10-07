@@ -421,33 +421,80 @@ int main() {
         // ====================================================
 
         else if (mainChoice == 2) {
+
             while (true) {
-                int datasetChoice = askDatasetChoice();
+
+                cout << "\n============================================================\n";
+                cout << "                    SELECT DATASET\n";
+                cout << "============================================================\n";
+                cout << " [1] Facility A - General Hospital\n";
+                cout << " [2] Facility B - University Medical Center\n";
+                cout << " [3] Facility C - Community Clinic\n";
+                cout << " [4] All Facilities\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
+
+                int datasetChoice =
+                    getMenuChoice(
+                        "Enter your choice: ",
+                        1,
+                        4
+                    );
 
                 if (datasetChoice == 0) {
                     break;
                 }
 
-                const SinglyLinkedList* selectedList =
-                    selectDataset(
-                        datasetChoice,
+                // ------------------------------------------------
+                // Facility A
+                // ------------------------------------------------
+
+                if (datasetChoice == 1) {
+
+                    printDemographicReport(
+                        facilityA,
+                        "Facility A - General Hospital"
+                    );
+                }
+
+                // ------------------------------------------------
+                // Facility B
+                // ------------------------------------------------
+
+                else if (datasetChoice == 2) {
+
+                    printDemographicReport(
+                        facilityB,
+                        "Facility B - University Medical Center"
+                    );
+                }
+
+                // ------------------------------------------------
+                // Facility C
+                // ------------------------------------------------
+
+                else if (datasetChoice == 3) {
+
+                    printDemographicReport(
+                        facilityC,
+                        "Facility C - Community Clinic"
+                    );
+                }
+
+                // ------------------------------------------------
+                // All Facilities
+                // ------------------------------------------------
+
+                else if (datasetChoice == 4) {
+
+                    printDemographicReportAll(
                         facilityA,
                         facilityB,
                         facilityC
                     );
-
-                printDemographicReport(
-                    *selectedList,
-                    getDatasetName(datasetChoice)
-                );
-
-                if (datasetChoice == 0) {
-                    break;
                 }
             }
         }
-
-
         // ====================================================
         // OPTION 3: Healthcare Expenditure & Service Analysis
         // ====================================================

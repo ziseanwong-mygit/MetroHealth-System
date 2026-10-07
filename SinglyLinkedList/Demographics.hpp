@@ -190,6 +190,139 @@ inline void printDemographicReport(
     cout << "==============================================================================================================================\n";
 }
 
+// ============================================================
+// Combined Demographic & Billing Report - All Facilities
+// ============================================================
+
+inline void printDemographicReportAll(
+    const SinglyLinkedList& facilityA,
+    const SinglyLinkedList& facilityB,
+    const SinglyLinkedList& facilityC
+) {
+    // One shared statistics array for all three facilities
+    GroupStats groups[AGE_GROUP_COUNT];
+
+    // Accumulate Facility A
+    calculateGroupStats(
+        facilityA,
+        groups
+    );
+
+    // Continue accumulating Facility B
+    calculateGroupStats(
+        facilityB,
+        groups
+    );
+
+    // Continue accumulating Facility C
+    calculateGroupStats(
+        facilityC,
+        groups
+    );
+
+    int totalPatients =
+        facilityA.getSize() +
+        facilityB.getSize() +
+        facilityC.getSize();
+
+    double grandTotalCost = 0.0;
+
+    for (int i = 0; i < AGE_GROUP_COUNT; i++) {
+        grandTotalCost += groups[i].totalCost;
+    }
+
+    cout << "\n==============================================================================================================================\n";
+    cout << "                  PATIENT DEMOGRAPHIC & BILLING CATEGORIZATION: ALL FACILITIES\n";
+    cout << "==============================================================================================================================\n";
+
+    cout << left
+         << setw(45) << "Age Group"
+         << right
+         << setw(10) << "Patients"
+         << setw(10) << "% Total"
+         << setw(24) << "Preferred Care Type"
+         << setw(18) << "Total Cost (MYR)"
+         << setw(18) << "Avg Cost (MYR)"
+         << "\n";
+
+    cout << "------------------------------------------------------------------------------------------------------------------------------\n";
+
+    for (int i = 0; i < AGE_GROUP_COUNT; i++) {
+
+        int count =
+            groups[i].count;
+
+        double percentage =
+            totalPatients > 0
+                ? static_cast<double>(count)
+                    / totalPatients * 100.0
+                : 0.0;
+
+        cout << left
+             << setw(45)
+             << ageGroupLabel(
+                    static_cast<AgeGroup>(i)
+                )
+
+             << right
+             << setw(10)
+             << count
+
+             << fixed
+             << setprecision(1)
+             << setw(9)
+             << percentage
+             << "%"
+
+             << right
+             << setw(24)
+             << groups[i].getTopCareType()
+
+             << fixed
+             << setprecision(2)
+             << setw(18)
+             << groups[i].totalCost
+
+             << setw(18)
+             << groups[i].getAverageCost()
+
+             << "\n";
+    }
+
+    cout << "------------------------------------------------------------------------------------------------------------------------------\n";
+
+    double overallAverage =
+        totalPatients > 0
+            ? grandTotalCost / totalPatients
+            : 0.0;
+
+    cout << left
+         << setw(45)
+         << "TOTAL / OVERALL"
+
+         << right
+         << setw(10)
+         << totalPatients
+
+         << setw(10)
+         << "100.0%"
+
+         << setw(24)
+         << "-"
+
+         << fixed
+         << setprecision(2)
+         << setw(18)
+         << grandTotalCost
+
+         << setw(18)
+         << overallAverage
+
+         << "\n";
+
+    cout << "==============================================================================================================================\n";
+}
+
 inline void printCareTypeSummary(
     const SinglyLinkedList& list,
     const string& facilityName
