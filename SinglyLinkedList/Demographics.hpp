@@ -452,7 +452,7 @@ inline void printTotalBillingComparison(
     cout << left
         << setw(35) << "TOTAL / ALL FACILITIES"
         << right
-        << setw(15) << totalPatients
+        << setw(23) << totalPatients
         << fixed << setprecision(2)
         << setw(25) << grandTotalBilling
         << "\n";
