@@ -455,135 +455,162 @@ int main() {
         // ====================================================
 
         else if (mainChoice == 4) {
-            cout << "\n========================================================\n";
-            cout << "               DATASET SORTING EXPERIMENTS                  \n";
-            cout << "========================================================\n";
-
-            cout << " Select a sorting algorithm:\n";
-            cout << "  [1] Bubble Sort\n";
-            cout << "  [2] Quick Sort\n";
-            cout << "  [3] Merge Sort\n";
-            cout << "  [4] All 3 algorithms (for comparison)\n";
-            cout << " Enter choice (1-4): ";
-            int algoChoice = 0;
-            cin >> algoChoice;
-            if (algoChoice < 1 || algoChoice > 4) {
-                cout << "Invalid algorithm selection.\n";
-                continue;
-            }
-
-            cout << "\n Select a dataset to sort:\n";
-            cout << "  [1] Facility A (General Hospital)\n";
-            cout << "  [2] Facility B (University Medical Center)\n";
-            cout << "  [3] Facility C (Community Health Clinic)\n";
-            cout << "  [4] All 3 facilities\n";
-            cout << " Enter choice (1-4): ";
-            int datasetChoice = 0;
-            cin >> datasetChoice;
-            if (datasetChoice < 1 || datasetChoice > 4) {
-                cout << "Invalid dataset selection.\n";
-                continue;
-            }
-
-            cout << "\n Select an attribute to sort by:\n";
-            cout << "  [1] Age\n";
-            cout << "  [2] Visit duration (length of stay)\n";
-            cout << "  [3] Total medical cost\n";
-            cout << " Enter choice (1-3): ";
-            int attrChoice = 0;
-            cin >> attrChoice;
-            if (attrChoice < 1 || attrChoice > 3) {
-                cout << "Invalid attribute selection.\n";
-                continue;
-            }
-
-            SortCriterion criterion = SORT_BY_AGE;
-            if (attrChoice == 2) {
-                criterion = SORT_BY_VISIT_DURATION;
-            }
-            else if (attrChoice == 3) {
-                criterion = SORT_BY_TOTAL_COST;
-            }
-
-            cout << "\n Select an ordering:\n";
-            cout << "  [1] Ascending\n";
-            cout << "  [2] Descending\n";
-            cout << " Enter choice (1-2): ";
-            int orderChoice = 0;
-            cin >> orderChoice;
-            if (orderChoice < 1 || orderChoice > 2) {
-                cout << "Invalid order selection.\n";
-                continue;
-            }
-            SortOrder order = (orderChoice == 2) ? DESCENDING : ASCENDING;
-
-            // Execute the chosen algorithm on the chosen dataset(s)
-            if (algoChoice == 1) {
-                if (datasetChoice == 1) {
-                    runBubbleSortExperiment(facilityA, "Facility A", criterion, order);
+            while (true) {
+                cout << "\n============================================================\n";
+                cout << "               DATASET SORTING EXPERIMENTS\n";
+                cout << "============================================================\n";
+                cout << " [1] Bubble Sort\n";
+                cout << " [2] Quick Sort\n";
+                cout << " [3] Merge Sort\n";
+                cout << " [4] All 3 Algorithms (Comparison)\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
+                cout << " Enter choice (0-4): ";
+                int algoChoice = 0;
+                cin >> algoChoice;
+                if (algoChoice == 0) {
+                    break;
                 }
-                else if (datasetChoice == 2) {
-                    runBubbleSortExperiment(facilityB, "Facility B", criterion, order);
+                else if (algoChoice < 0 || algoChoice > 4) {
+                    cout << "Invalid algorithm selection.\n";
+                    continue;
                 }
-                else if (datasetChoice == 3) {
-                    runBubbleSortExperiment(facilityC, "Facility C", criterion, order);
+
+                cout << "\n============================================================\n";
+                cout << "                    SELECT DATASET\n";
+                cout << "============================================================\n";
+                cout << " [1] Facility A - General Hospital\n";
+                cout << " [2] Facility B - University Medical Center\n";
+                cout << " [3] Facility C - Community Clinic\n";
+                cout << " [4] All 3 Facilities\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
+                cout << " Enter choice (0-4): ";
+                int datasetChoice = 0;
+                cin >> datasetChoice;
+                if (datasetChoice == 0) {
+                    break;
                 }
-                else if (datasetChoice == 4) {
-                    runBubbleSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
-                }
-                else {
+                else if (datasetChoice < 1 || datasetChoice > 4) {
                     cout << "Invalid dataset selection.\n";
+                    continue;
                 }
-            }
-            else if (algoChoice == 2) {
-                if (datasetChoice == 1) {
-                    runQuickSortExperiment(facilityA, "Facility A", criterion, order);
+
+                cout << "\n============================================================\n";
+                cout << "                  SELECT SORT ATTRIBUTE\n";
+                cout << "============================================================\n";
+                cout << " [1] Age\n";
+                cout << " [2] Visit Duration (Length of Stay)\n";
+                cout << " [3] Total Medical Cost\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
+                cout << " Enter choice (0-3): ";
+                int attrChoice = 0;
+                cin >> attrChoice;
+                if (attrChoice == 0) {
+                    break;
                 }
-                else if (datasetChoice == 2) {
-                    runQuickSortExperiment(facilityB, "Facility B", criterion, order);
+                else if (attrChoice < 1 || attrChoice > 3) {
+                    cout << "Invalid attribute selection.\n";
+                    continue;
                 }
-                else if (datasetChoice == 3) {
-                    runQuickSortExperiment(facilityC, "Facility C", criterion, order);
+
+                SortCriterion criterion = SORT_BY_AGE;
+                if (attrChoice == 2) {
+                    criterion = SORT_BY_VISIT_DURATION;
                 }
-                else if (datasetChoice == 4) {
-                    runQuickSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
+                else if (attrChoice == 3) {
+                    criterion = SORT_BY_TOTAL_COST;
                 }
-                else {
-                    cout << "Invalid dataset selection.\n";
+
+                cout << "\n============================================================\n";
+                cout << "                    SELECT SORT ORDER\n";
+                cout << "============================================================\n";
+                cout << " [1] Ascending\n";
+                cout << " [2] Descending\n";
+                cout << " [0] Back to Main Menu\n";
+                cout << "============================================================\n";
+                cout << " Enter choice (0-2): ";
+                int orderChoice = 0;
+                cin >> orderChoice;
+                if (orderChoice == 0) {
+                    break;
                 }
-            }
-            else if (algoChoice == 3) {
-                if (datasetChoice == 1) {
-                    runMergeSortExperiment(facilityA, "Facility A", criterion, order);
+                else if (orderChoice < 1 || orderChoice > 2) {
+                    cout << "Invalid order selection.\n";
+                    continue;
                 }
-                else if (datasetChoice == 2) {
-                    runMergeSortExperiment(facilityB, "Facility B", criterion, order);
+
+                SortOrder order = (orderChoice == 2) ? DESCENDING : ASCENDING;
+
+                // Execute the chosen algorithm on the chosen dataset(s)
+                if (algoChoice == 1) {
+                    if (datasetChoice == 1) {
+                        runBubbleSortExperiment(facilityA, "Facility A", criterion, order);
+                    }
+                    else if (datasetChoice == 2) {
+                        runBubbleSortExperiment(facilityB, "Facility B", criterion, order);
+                    }
+                    else if (datasetChoice == 3) {
+                        runBubbleSortExperiment(facilityC, "Facility C", criterion, order);
+                    }
+                    else if (datasetChoice == 4) {
+                        runBubbleSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
+                    }
+                    else {
+                        cout << "Invalid dataset selection.\n";
+                    }
                 }
-                else if (datasetChoice == 3) {
-                    runMergeSortExperiment(facilityC, "Facility C", criterion, order);
+                else if (algoChoice == 2) {
+                    if (datasetChoice == 1) {
+                        runQuickSortExperiment(facilityA, "Facility A", criterion, order);
+                    }
+                    else if (datasetChoice == 2) {
+                        runQuickSortExperiment(facilityB, "Facility B", criterion, order);
+                    }
+                    else if (datasetChoice == 3) {
+                        runQuickSortExperiment(facilityC, "Facility C", criterion, order);
+                    }
+                    else if (datasetChoice == 4) {
+                        runQuickSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
+                    }
+                    else {
+                        cout << "Invalid dataset selection.\n";
+                    }
                 }
-                else if (datasetChoice == 4) {
-                    runMergeSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
+                else if (algoChoice == 3) {
+                    if (datasetChoice == 1) {
+                        runMergeSortExperiment(facilityA, "Facility A", criterion, order);
+                    }
+                    else if (datasetChoice == 2) {
+                        runMergeSortExperiment(facilityB, "Facility B", criterion, order);
+                    }
+                    else if (datasetChoice == 3) {
+                        runMergeSortExperiment(facilityC, "Facility C", criterion, order);
+                    }
+                    else if (datasetChoice == 4) {
+                        runMergeSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
+                    }
+                    else {
+                        cout << "Invalid dataset selection.\n";
+                    }
                 }
-                else {
-                    cout << "Invalid dataset selection.\n";
-                }
-            }
-            else if (algoChoice == 4) {
-                if (datasetChoice == 1) {
-                    runAllAlgorithmsExperiment(facilityA, "Facility A", criterion, order);
-                }
-                else if (datasetChoice == 2) {
-                    runAllAlgorithmsExperiment(facilityB, "Facility B", criterion, order);
-                }
-                else if (datasetChoice == 3) {
-                    runAllAlgorithmsExperiment(facilityC, "Facility C", criterion, order);
-                }
-                else if (datasetChoice == 4) {
-                    runAllAlgorithmsAllFacilities(facilityA, facilityB, facilityC, criterion, order);
-                }
-                else {
-                    cout << "Invalid dataset selection.\n";
+                else if (algoChoice == 4) {
+                    if (datasetChoice == 1) {
+                        runAllAlgorithmsExperiment(facilityA, "Facility A", criterion, order);
+                    }
+                    else if (datasetChoice == 2) {
+                        runAllAlgorithmsExperiment(facilityB, "Facility B", criterion, order);
+                    }
+                    else if (datasetChoice == 3) {
+                        runAllAlgorithmsExperiment(facilityC, "Facility C", criterion, order);
+                    }
+                    else if (datasetChoice == 4) {
+                        runAllAlgorithmsAllFacilities(facilityA, facilityB, facilityC, criterion, order);
+                    }
+                    else {
+                        cout << "Invalid dataset selection.\n";
+                    }
                 }
             }
         }
