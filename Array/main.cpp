@@ -162,19 +162,26 @@ int main() {
     cout << "             DYNAMIC ARRAY IMPLEMENTATION\n";
     cout << "============================================================\n";
 
+    LoadPerformance loadPerformanceA;
+    LoadPerformance loadPerformanceB;
+    LoadPerformance loadPerformanceC;
+
     bool loadedA = loadCSV(
         "dataset1 facility_a.csv",
-        facilityA
+        facilityA,
+        loadPerformanceA
     );
 
     bool loadedB = loadCSV(
         "dataset2 facility_b.csv",
-        facilityB
+        facilityB,
+        loadPerformanceB
     );
 
     bool loadedC = loadCSV(
         "dataset3_facility_c.csv",
-        facilityC
+        facilityC,
+        loadPerformanceC
     );
 
 
@@ -195,6 +202,12 @@ int main() {
     cout << "Facility A records: " << facilityA.getSize() << " (Capacity: " << facilityA.getCapacity() << ")\n";
     cout << "Facility B records: " << facilityB.getSize() << " (Capacity: " << facilityB.getCapacity() << ")\n";
     cout << "Facility C records: " << facilityC.getSize() << " (Capacity: " << facilityC.getCapacity() << ")\n";
+
+    printLoadPerformanceComparison(
+        loadPerformanceA,
+        loadPerformanceB,
+        loadPerformanceC
+    );
 
 
     // --------------------------------------------------------
