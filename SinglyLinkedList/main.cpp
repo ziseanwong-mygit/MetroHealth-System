@@ -342,20 +342,29 @@ int main() {
     SinglyLinkedList facilityB;
     SinglyLinkedList facilityC;
 
+    LoadPerformance loadPerformanceA;
+    LoadPerformance loadPerformanceB;
+    LoadPerformance loadPerformanceC;
+
     cout << "------------------------------------------------------------\n";
     cout << "SINGLY LINKED LIST IMPLEMENTATION - DATA LOADING...\n";
 
     bool loadedA = loadCSV(
         "dataset1 facility_a.csv",
-        facilityA
+        facilityA,
+        loadPerformanceA
     );
+
     bool loadedB = loadCSV(
         "dataset2 facility_b.csv",
-        facilityB
+        facilityB,
+        loadPerformanceB
     );
+
     bool loadedC = loadCSV(
         "dataset3_facility_c.csv",
-        facilityC
+        facilityC,
+        loadPerformanceC
     );
 
     // Check Dataset Loading
@@ -373,6 +382,12 @@ int main() {
     cout << "Facility C records: " << facilityC.getSize() << "\n";
     cout << "\nAll datasets loaded successfully.\n";
     cout << "------------------------------------------------------------\n";
+
+    printLoadPerformanceComparison(
+        loadPerformanceA,
+        loadPerformanceB,
+        loadPerformanceC
+    );
 
     // Main Menu
     int mainChoice = 0;
