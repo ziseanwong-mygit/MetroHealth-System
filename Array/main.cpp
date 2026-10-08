@@ -557,9 +557,6 @@ int main() {
                     else if (datasetChoice == 4) {
                         runBubbleSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
                     }
-                    else {
-                        cout << "Invalid dataset selection.\n";
-                    }
                 }
                 else if (algoChoice == 2) {
                     if (datasetChoice == 1) {
@@ -573,9 +570,6 @@ int main() {
                     }
                     else if (datasetChoice == 4) {
                         runQuickSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
-                    }
-                    else {
-                        cout << "Invalid dataset selection.\n";
                     }
                 }
                 else if (algoChoice == 3) {
@@ -591,9 +585,6 @@ int main() {
                     else if (datasetChoice == 4) {
                         runMergeSortAllFacilities(facilityA, facilityB, facilityC, criterion, order);
                     }
-                    else {
-                        cout << "Invalid dataset selection.\n";
-                    }
                 }
                 else if (algoChoice == 4) {
                     if (datasetChoice == 1) {
@@ -608,10 +599,9 @@ int main() {
                     else if (datasetChoice == 4) {
                         runAllAlgorithmsAllFacilities(facilityA, facilityB, facilityC, criterion, order);
                     }
-                    else {
-                        cout << "Invalid dataset selection.\n";
-                    }
                 }
+				cout << "\nSorting experiment completed.\n";
+                break;
             }
         }
 

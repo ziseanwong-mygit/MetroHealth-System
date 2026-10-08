@@ -11,7 +11,7 @@ inline void bubbleSortArray(
     SortPerformanceMetrics& metrics
 ) {
     int n = arr.getSize();
-    metrics.algorithmName = "Bubble Sort";
+    metrics.algorithmName = "Bubble Sort (Dynamic Array)";
     metrics.datasetName = datasetName;
     metrics.criterionName = getCriterionLabel(criterion);
     metrics.orderName = getOrderLabel(order);

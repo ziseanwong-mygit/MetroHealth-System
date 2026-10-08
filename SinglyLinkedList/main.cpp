@@ -620,12 +620,15 @@ int main() {
                 cout << " [4] All 3 Algorithms (Comparison)\n";
                 cout << " [0] Back to Main Menu\n";
                 cout << "============================================================\n";
-
-                int algoChoice =
-                    getMenuChoice("Enter your choice: ", 1, 4);
-
+                cout << " Enter choice (0-4): ";
+                int algoChoice = 0;
+                cin >> algoChoice;
                 if (algoChoice == 0) {
                     break;
+                }
+                else if (algoChoice < 0 || algoChoice > 4) {
+                    cout << "Invalid algorithm selection.\n";
+                    continue;
                 }
 
                 cout << "\n============================================================\n";
@@ -637,12 +640,15 @@ int main() {
                 cout << " [4] All 3 Facilities\n";
                 cout << " [0] Back to Main Menu\n";
                 cout << "============================================================\n";
-
-                int datasetChoice =
-                    getMenuChoice("Enter your choice: ", 1, 4);
-
+                cout << " Enter choice (0-4): ";
+                int datasetChoice = 0;
+                cin >> datasetChoice;
                 if (datasetChoice == 0) {
                     break;
+                }
+                else if (datasetChoice < 1 || datasetChoice > 4) {
+                    cout << "Invalid dataset selection.\n";
+                    continue;
                 }
 
                 cout << "\n============================================================\n";
@@ -653,12 +659,15 @@ int main() {
                 cout << " [3] Total Medical Cost\n";
                 cout << " [0] Back to Main Menu\n";
                 cout << "============================================================\n";
-
-                int attrChoice =
-                    getMenuChoice("Enter your choice: ", 1, 3);
-
+                cout << " Enter choice (0-3): ";
+                int attrChoice = 0;
+                cin >> attrChoice;
                 if (attrChoice == 0) {
                     break;
+                }
+                else if (attrChoice < 1 || attrChoice > 3) {
+                    cout << "Invalid attribute selection.\n";
+                    continue;
                 }
 
                 SortCriterion criterion = SORT_BY_AGE;
@@ -677,12 +686,15 @@ int main() {
                 cout << " [2] Descending\n";
                 cout << " [0] Back to Main Menu\n";
                 cout << "============================================================\n";
-
-                int orderChoice =
-                    getMenuChoice("Enter your choice: ", 1, 2);
-
+                cout << " Enter choice (0-2): ";
+                int orderChoice = 0;
+                cin >> orderChoice;
                 if (orderChoice == 0) {
                     break;
+                }
+                else if (orderChoice < 1 || orderChoice > 2) {
+                    cout << "Invalid order selection.\n";
+                    continue;
                 }
 
                 SortOrder order =
@@ -832,6 +844,7 @@ int main() {
                 }
 
                 cout << "\nSorting experiment completed.\n";
+                break;
             }
         }
 

@@ -39,7 +39,7 @@ inline void displayGrandTotalTable(const SortPerformanceMetrics& totalArr) {
     cout << left << setw(28) << "Facilities Sorted" << ": Facility A + Facility B + Facility C\n";
     cout << left << setw(28) << "Sort Criterion" << ": " << totalArr.criterionName << "\n";
     cout << left << setw(28) << "Order" << ": " << totalArr.orderName << "\n";
-    cout << left << setw(28) << "Combined Records" << ": " << totalArr.recordCount << " (Singly Linked List)\n";
+    cout << left << setw(28) << "Combined Records" << ": " << totalArr.recordCount << " (Dynamic Array)\n";
     cout << left << setw(28) << "Total Comparisons" << ": " << totalArr.comparisons << "\n";
     cout << left << setw(28) << "Total Swaps / Movements" << ": " << totalArr.swaps << "\n";
     cout << left << setw(28) << "Total Execution Time (us)" << ": " << fixed << setprecision(2) << totalArr.exeTimeMicroseconds << "\n";
